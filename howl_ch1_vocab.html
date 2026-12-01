@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vocabulary trainer: Howl's Moving Castle, Ch. 1</title>
+<style>
+:root{--bg:#fafaf7;--fg:#1d1d1b;--mut:#6b6b66;--card:#fff;--bd:#d9d8d0;--ac:#2f5d8a;--ok:#2a7a3b;--bad:#c0392b;--bt:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#161614;--fg:#ecebe6;--mut:#9c9b94;--card:#1f1f1c;--bd:#38372f;--ac:#7fb0e0;--ok:#6cc17c;--bad:#ff7b6b;--bt:#10161c;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#161614;--fg:#ecebe6;--mut:#9c9b94;--card:#1f1f1c;--bd:#38372f;--ac:#7fb0e0;--ok:#6cc17c;--bad:#ff7b6b;--bt:#10161c;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:1.5rem;margin:.2em 0}.sub,.hint{color:var(--mut);margin:.2em 0 .8em}
+.top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--card)}
+.top label{display:flex;gap:6px;align-items:center;font-size:.9rem}
+select,button{font:inherit;padding:6px 10px;border-radius:8px;border:1px solid var(--ac);background:var(--card);color:var(--ac);cursor:pointer}
+select{max-width:220px}button.on{background:var(--bad);border-color:var(--bad);color:#fff}button:disabled{opacity:.4;cursor:default}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin:14px 0}
+.w{font-size:1.5rem;font-weight:700}.ipa{color:var(--mut);margin-left:8px}.pos{color:var(--mut);font-size:.9rem}
+.ru{margin:2px 0 8px}.ex{margin:10px 0 0;font-style:italic}.exru{margin:0 0 4px;color:var(--mut)}
+.pr{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.res{font-size:.92rem;margin:2px 0 6px;min-height:1.2em}.g{color:var(--ok);font-weight:600}.b{color:var(--bad);font-weight:600}
+.hide .tr{visibility:hidden}.hide .tr:hover{visibility:visible}
+</style></head><body><main>
+<h1>Vocabulary trainer</h1>
+<p class="sub">Howl's Moving Castle, Chapter 1 · retorted, deft, demure, accost, dowdy</p>
+<p class="hint">Для каждого слова и примера: 🔊 послушать, ⏺ записать себя, ▶ прослушать запись, ✓ проверить произношение. Транскрипция британская; сверяйте её со словарём (Oxford Learner's Dictionaries).</p>
+<div class="top">
+<label>Голос <select id="voice"></select></label>
+<label>Скорость <select id="rate"><option value=".6">медленно</option><option value=".85" selected>обычно</option><option value="1">быстро</option></select></label>
+<label><input type="checkbox" id="hideTr"> скрыть перевод</label>
+<button id="theme">Тема</button>
+</div>
+<div id="list"></div>
+<p class="hint">«Проверить» использует распознавание речи браузера (лучше всего в Chrome, Edge, Safari; нужен интернет и доступ к микрофону). Оно сравнивает распознанный текст с целью и не оценивает звуки по отдельности: если слово не распозналось, стоит повторить его чётче и медленнее.</p>
+</main>
+<script>
+const W=[
+{w:'retorted',ipa:'/rɪˈtɔːtɪd/',pos:'verb (past of retort)',ru:'резко возразил, парировал',ex:'"I don\'t need your help," she retorted.',exru:'«Мне не нужна твоя помощь», — резко ответила она.'},
+{w:'deft',ipa:'/deft/',pos:'adjective',ru:'ловкий, искусный, проворный',ex:'With a few deft strokes of the brush, the artist finished the portrait.',exru:'Несколькими ловкими мазками кисти художник закончил портрет.'},
+{w:'demure',ipa:'/dɪˈmjʊə/',pos:'adjective',ru:'скромный, сдержанный, застенчивый',ex:'She gave a demure smile and looked down at her hands.',exru:'Она скромно улыбнулась и опустила взгляд на свои руки.'},
+{w:'accost',ipa:'/əˈkɒst/',pos:'verb',ru:'приставать, бесцеремонно обращаться (на улице)',ex:'Reporters accosted the actor as soon as he stepped out of the hotel.',exru:'Репортёры набросились на актёра, едва он вышел из отеля.'},
+{w:'dowdy',ipa:'/ˈdaʊdi/',pos:'adjective',ru:'немодный, старомодный, невзрачный',ex:'She felt dowdy wearing her old wool coat to the upscale party.',exru:'Она чувствовала себя невзрачно в старом шерстяном пальто на роскошной вечеринке.'}];
+const $=id=>document.getElementById(id);
+// voices
+let voices=[];
+function loadV(){voices=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
+  const s=$('voice');s.innerHTML='';
+  voices.sort((a,b)=>(b.lang==='en-GB')-(a.lang==='en-GB'));
+  voices.forEach(v=>{const o=document.createElement('option');o.value=v.name;o.textContent=v.name+' ('+v.lang+')';s.append(o)});
+  if(!voices.length){const o=document.createElement('option');o.textContent='голос по умолчанию';s.append(o)}}
+if('speechSynthesis' in window){loadV();speechSynthesis.onvoiceschanged=loadV}
+function say(t){if(!('speechSynthesis' in window)){alert('Озвучка не поддерживается в этом браузере.');return}
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);
+  const v=voices.find(x=>x.name===$('voice').value);if(v){u.voice=v;u.lang=v.lang}else u.lang='en-GB';
+  u.rate=+$('rate').value;speechSynthesis.speak(u)}
+// recording (one at a time)
+let rec=null;
+async function toggleRec(st,btn,play){
+  if(rec&&rec.st===st){rec.mr.stop();return}
+  if(rec)rec.mr.stop();
+  try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    const mr=new MediaRecorder(stream),ch=[];rec={mr,st};
+    mr.ondataavailable=e=>ch.push(e.data);
+    mr.onstop=()=>{stream.getTracks().forEach(t=>t.stop());
+      if(st.url)URL.revokeObjectURL(st.url);
+      st.url=URL.createObjectURL(new Blob(ch,{type:mr.mimeType}));
+      btn.classList.remove('on');btn.textContent='⏺ Запись';play.disabled=false;rec=null};
+    mr.start();btn.classList.add('on');btn.textContent='⏹ Стоп'}
+  catch(e){alert('Нет доступа к микрофону. Разрешите его в настройках браузера (нужен https или открытие файла локально).')}}
+// pronunciation check via speech recognition
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const norm=s=>s.toLowerCase().replace(/[^a-z' ]/g,' ').split(/\s+/).filter(Boolean);
+function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;
+  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+  return d[a.length][b.length]}
+const same=(a,b)=>a===b||(Math.max(a.length,b.length)>3&&1-lev(a,b)/Math.max(a.length,b.length)>=.75);
+function check(target,out,btn){
+  if(!SR){out.textContent='Браузер не поддерживает распознавание речи. Откройте страницу в Chrome, Edge или Safari.';return}
+  const r=new SR();r.lang='en-GB';r.maxAlternatives=3;r.interimResults=false;
+  out.textContent='Говорите…';btn.disabled=true;
+  r.onresult=e=>{const alts=[...e.results[0]].map(a=>a.transcript),T=norm(target);
+    let best=null;alts.forEach(a=>{const H=norm(a),hit=T.map(t=>H.some(h=>same(t,h)));
+      const n=hit.filter(Boolean).length;if(!best||n>best.n)best={a,hit,n}});
+    out.innerHTML='';
+    T.forEach((t,i)=>{const s=document.createElement('span');s.className=best.hit[i]?'g':'b';s.textContent=t+' ';out.append(s)});
+    const p=Math.round(100*best.n/T.length);
+    out.append(document.createTextNode('— '+p+'% слов распознано. Услышано: «'+best.a+'»'))};
+  r.onerror=e=>{out.textContent=e.error==='not-allowed'?'Нет доступа к микрофону.':e.error==='no-speech'?'Речь не услышана, повторите.':'Ошибка распознавания: '+e.error};
+  r.onend=()=>{btn.disabled=false};
+  try{r.start()}catch(e){btn.disabled=false}}
+// practice row
+function row(target){
+  const st={},d=document.createElement('div'),pr=document.createElement('div'),out=document.createElement('div');
+  pr.className='pr';out.className='res';
+  const mk=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;pr.append(b);return b};
+  mk('🔊 Слушать',()=>say(target));
+  const rb=mk('⏺ Запись',()=>toggleRec(st,rb,pb));
+  const pb=mk('▶ Моя запись',()=>{if(st.url)new Audio(st.url).play()});pb.disabled=true;
+  const cb=mk('✓ Проверить',()=>check(target,out,cb));
+  d.append(pr,out);return d}
+W.forEach(x=>{
+  const c=document.createElement('div');c.className='card';
+  const h=document.createElement('div');
+  h.innerHTML='<span class="w"></span><span class="ipa"></span> <span class="pos"></span>';
+  h.children[0].textContent=x.w;h.children[1].textContent=x.ipa;h.children[2].textContent=x.pos;
+  const ru=document.createElement('div');ru.className='ru tr';ru.textContent=x.ru;
+  const ex=document.createElement('div');ex.className='ex';ex.textContent=x.ex;
+  const er=document.createElement('div');er.className='exru tr';er.textContent=x.exru;
+  c.append(h,ru,row(x.w),ex,er,row(x.ex));$('list').append(c)});
+$('hideTr').onchange=e=>$('list').classList.toggle('hide',e.target.checked);
+const dark=()=>document.documentElement.dataset.theme?document.documentElement.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+$('theme').onclick=()=>{const t=dark()?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('howl_theme',t)}catch(e){}};
+try{const t=localStorage.getItem('howl_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
+</script></body></html>

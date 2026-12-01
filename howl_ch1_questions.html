@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Howl's Moving Castle, Ch. 1: Questions</title>
+<style>
+:root{--bg:#fafaf7;--fg:#1d1d1b;--mut:#6b6b66;--card:#fff;--bd:#d9d8d0;--ac:#2f5d8a;--ok:#2a7a3b;--bt:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#161614;--fg:#ecebe6;--mut:#9c9b94;--card:#1f1f1c;--bd:#38372f;--ac:#7fb0e0;--ok:#6cc17c;--bt:#10161c;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#161614;--fg:#ecebe6;--mut:#9c9b94;--card:#1f1f1c;--bd:#38372f;--ac:#7fb0e0;--ok:#6cc17c;--bt:#10161c;color-scheme:dark}
+:root[data-theme=light]{color-scheme:light}
+#theme{position:absolute;top:12px;right:16px;padding:6px 12px;font-size:.9rem}
+
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 90px}
+h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.15rem;margin:1.6em 0 .2em;color:var(--ac)}
+.sub,.hint{color:var(--mut);margin:.2em 0 .8em}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row input{flex:1 1 220px}
+input,textarea{width:100%;padding:9px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--fg);font:inherit}
+textarea{min-height:64px;resize:vertical}
+.q{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px;margin:10px 0}
+.q p{margin:0 0 8px}.opts{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:8px}.opts label{cursor:pointer}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--bd);padding:10px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
+button{font:inherit;padding:9px 16px;border-radius:8px;border:1px solid var(--ac);background:var(--ac);color:var(--bt);cursor:pointer}
+button.alt{background:transparent;color:var(--ac)}button:disabled{opacity:.5}
+#msg{font-size:.9rem;color:var(--ok)}#msg.err{color:#c0392b}
+</style></head><body><main>
+<button class="alt" id="theme" title="Тема / Theme">☀ Светлая</button>
+<h1>Howl's Moving Castle, Chapter 1</h1>
+<p class="sub">«In which Sophie talks to hats» · Comprehension questions</p>
+<p class="hint">Введите имя и группу, ответьте на вопросы по-английски и затем нажмите «Скопировать» или «Скачать .txt» и отправьте результат учителю. Ответы сохраняются на этом устройстве, можно закрыть страницу и вернуться.</p>
+<div class="row"><input id="name" placeholder="Имя и фамилия / Full name"><input id="grp" placeholder="Группа / Group"></div>
+<div id="qs"></div>
+<div class="bar"><button id="copy">Скопировать</button><button id="dl">Скачать .txt</button><span id="msg"></span></div>
+</main>
+<script>
+const S=[
+['A','Short answers','Answer in one or two sentences.','t',[
+"Where does the story begin, and why is it \"quite a misfortune\" to be the eldest of three there?",
+"What business does Sophie's family own, and in which town?",
+"How did Fanny become part of the family?",
+"Why does the family have debts after Mr Hatter dies?",
+"What does Fanny decide for each of the three girls?",
+"Why is Martha's journey to Upper Folding frightening?",
+"What advice does Fanny give Sophie about selling hats?",
+"Name two things customers gossip about in the shop.",
+"What does Sophie say to a hat about Wizard Howl and the Witch of the Waste?",
+"What does Sophie tell the mushroom-pleated bonnet, and what happens to it?",
+"What surprise does Lettie give Sophie at the end of the chapter?"]],
+['B','True / False / Not stated','Choose an answer. If it is false, write the correct version.','tf',[
+"Sophie's mother died when Sophie was two years old.",
+"Fanny favours Martha over the older girls.",
+"Wizard Suliman defeated the Witch of the Waste.",
+"Wizard Howl's castle stays in one place on the hills.",
+"Lettie accepts one of the ten marriage proposals.",
+"Sophie visits Lettie as soon as her own apprenticeship begins.",
+"The young man in the blue and silver costume tells Sophie his name.",
+"Cesari's closes early on holidays."]],
+['C','Reading between the lines','','t',[
+"Why does Sophie talk to hats \"more and more as weeks went by\"?",
+"Why is Sophie ashamed when the young man calls her a \"little grey mouse\"?",
+"Sophie tells a bonnet that Lettie is \"bad for custom\". What does she mean?",
+"Find two pieces of evidence that Sophie believes the \"rules\" of fairy tales apply to her own life.",
+"Guess the meaning from context, then check in a dictionary: retorted, deft, demure, accost, dowdy."]],
+['D','Discussion','Write 3–5 sentences for each.','t',[
+"How does the opening paragraph play with fairy-tale conventions?",
+"What does Sophie's habit of talking to hats tell us about her?",
+"Who might the young man in the blue and silver costume be? Which details could be clues?",
+"Compare what happens to Lettie, Martha and Sophie with the \"seek your fortune\" pattern from the first two paragraphs."]]
+];
+const KEYS=[],$=id=>document.getElementById(id),box=$('qs');
+S.forEach(([L,title,hint,type,qs])=>{
+  const h=document.createElement('h2');h.textContent=L+'. '+title;box.append(h);
+  if(hint){const p=document.createElement('p');p.className='hint';p.textContent=hint;box.append(p)}
+  qs.forEach((q,i)=>{
+    const k=L+(i+1);KEYS.push(k);
+    const d=document.createElement('div');d.className='q';
+    const p=document.createElement('p');p.textContent=(i+1)+'. '+q;d.append(p);
+    if(type==='tf'){
+      const o=document.createElement('div');o.className='opts';
+      ['True','False','Not stated'].forEach(v=>{const l=document.createElement('label');
+        const r=document.createElement('input');r.type='radio';r.name=k;r.value=v;r.style.width='auto';
+        l.append(r,' '+v);o.append(l)});
+      d.append(o);
+    }
+    const t=document.createElement('textarea');t.id=k;
+    if(type==='tf')t.placeholder='Correction (if false) / notes';
+    d.append(t);box.append(d);
+  });
+});
+const val=k=>{const c=document.querySelector('[name="'+k+'"]:checked'),x=$(k).value.trim();
+  return (c?c.value:'')+(c&&x?' | ':'')+x};
+const payload=()=>({name:$('name').value.trim(),group:$('grp').value.trim(),keys:KEYS,
+  answers:Object.fromEntries(KEYS.map(k=>[k,val(k)]))});
+const asText=()=>{const p=payload();return 'Name: '+p.name+'\nGroup: '+p.group+'\n\n'+
+  KEYS.map(k=>k+': '+p.answers[k]).join('\n')};
+const msg=(t,e)=>{$('msg').textContent=t;$('msg').className=e?'err':''};
+
+// theme: light / dark (default follows the system)
+const dark=()=>document.documentElement.dataset.theme?document.documentElement.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+function setTheme(t){document.documentElement.dataset.theme=t;$('theme').textContent=t==='dark'?'☀ Светлая':'☾ Тёмная';try{localStorage.setItem('howl_theme',t)}catch(e){}}
+let t0=null;try{t0=localStorage.getItem('howl_theme')}catch(e){}
+setTheme(t0||(dark()?'dark':'light'));
+$('theme').onclick=()=>setTheme(dark()?'light':'dark');
+
+// autosave
+const SK='howl_ch1_answers';
+function save(){try{const s={name:$('name').value,grp:$('grp').value,a:{}};
+  KEYS.forEach(k=>{const c=document.querySelector('[name="'+k+'"]:checked');s.a[k]=[c?c.value:'',$(k).value]});
+  localStorage.setItem(SK,JSON.stringify(s))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(SK)||'null');if(!s)return;
+  $('name').value=s.name||'';$('grp').value=s.grp||'';
+  KEYS.forEach(k=>{const v=s.a[k];if(!v)return;$(k).value=v[1];
+    if(v[0]){const r=document.querySelector('[name="'+k+'"][value="'+v[0]+'"]');if(r)r.checked=true}})}catch(e){}}
+load();document.addEventListener('input',save);document.addEventListener('change',save);
+
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(asText());msg('Скопировано. Вставьте в сообщение учителю.')}
+  catch(e){msg('Не удалось скопировать, используйте «Скачать .txt».',1)}};
+$('dl').onclick=()=>{const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([asText()],{type:'text/plain;charset=utf-8'}));
+  a.download='howl_ch1_'+($('name').value.trim().replace(/\s+/g,'_')||'answers')+'.txt';a.click()};
+</script></body></html>
