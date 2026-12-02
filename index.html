@@ -546,6 +546,21 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
     }
+  
+    /* ===== Режим правки (#edit) ===== */
+    .ec { display: none; }
+    body.editing .ec { display: inline-flex; }
+    .ec-tb { display: flex; position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); gap: 8px; padding: 8px 10px; z-index: 50; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); }
+    .ec-btn { font: inherit; font-size: 12px; font-weight: 700; border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: 9px; padding: 4px 10px; cursor: pointer; }
+    .ec-btn:active, .ec-btn.hot { background: var(--accent-soft); color: var(--accent); }
+    body.editing [contenteditable="true"] { outline: 1px dashed var(--accent); outline-offset: 2px; cursor: text; }
+    body.editing .item, body.editing details.lesson, body.editing .lesson-link { position: relative; }
+    .ctl-box { position: absolute; top: 6px; right: 44px; gap: 6px; z-index: 3; }
+    .ctl-box.in-link { top: 50%; right: 6px; transform: translateY(-50%); }
+    body.editing .lesson-link .mini-arrow { display: none; }
+    .addbar { margin: 0 0 8px; }
+    body.editing { padding-bottom: 80px; }
+    @media print { .ec, .ec-tb { display: none !important; } }
   </style>
   <script>
     /* ТЕМА: Авто / Светлая / Тёмная.
@@ -1050,7 +1065,187 @@
   <button class="dlg-close" id="installClose" type="button">Понятно</button>
 </dialog>
 
-<script>
+<script id="fys-edit">
+/* РЕЖИМ ПРАВКИ. Виден только по адресу  …/index.html#edit  (ученики его не видят). */
+(function () {
+  'use strict';
+  var GATE = function () { return /(^|[#?&])edit(\b|$)/.test(location.hash + location.search); };
+  window.addEventListener('hashchange', function () { if (GATE() && !document.body.classList.contains('editing') && !window.__fysEdit) location.reload(); });
+  if (!GATE()) return;
+  window.__fysEdit = true;
+  var META = '#0d1117';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var kids = function (n, s) { return Array.prototype.filter.call(n.children, function (c) { return c.matches(s); }); };
+  var on = false, dirty = false;
+  var hid = new WeakMap(), opn = new WeakMap();
+  $$('.update').forEach(function (n) { hid.set(n, n.hasAttribute('hidden')); });
+  $$('details.lesson').forEach(function (n) { opn.set(n, n.open); });
+  var tIcon = $('#themeIcon'), tLabel = $('#themeLabel'), tBtn = $('#themeToggle');
+  var th = { icon: tIcon && tIcon.innerHTML, label: tLabel && tLabel.textContent, aria: tBtn && tBtn.getAttribute('aria-label') };
+
+  var EDS = 'h1,.subtitle,.notice-title,.notice-text,.notice-date,h2,.topic-description,h3,.title,.desc,.update-date,.update ul,.empty-note';
+  function editable(root, v) {
+    var list = $$(EDS, root); if (root.matches && root.matches(EDS)) list.push(root);
+    list.forEach(function (n) {
+      if (n.closest('#installSection,#fbCard,dialog,.ec')) return;
+      if (v) n.setAttribute('contenteditable', 'true'); else n.removeAttribute('contenteditable');
+    });
+  }
+  var esc = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); };
+  function today() { var d = new Date(), p = function (n) { return String(n).padStart(2, '0'); }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
+  function plural(n) { var a = n % 10, b = n % 100; return (a === 1 && b !== 11) ? 'материал' : (a >= 2 && a <= 4 && (b < 12 || b > 14)) ? 'материала' : 'материалов'; }
+
+  var saveBtn;
+  function touch() { dirty = true; if (saveBtn) saveBtn.classList.add('hot'); }
+  function mkBtn(t, fn, title) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'ec-btn'; b.textContent = t;
+    if (title) b.title = title;
+    b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); fn(); });
+    return b;
+  }
+  var btn = function (t, fn, title) { return mkBtn(t, function () { fn(); touch(); }, title); };
+  function box(cls) { var d = document.createElement('div'); d.className = 'ec ' + cls; return d; }
+
+  function recount(d) {
+    var n = $$('.lesson-links .lesson-link', d).length, desc = $('.desc', d);
+    if (desc && /·\s*\d+\s+материал\S*/.test(desc.textContent))
+      desc.textContent = desc.textContent.replace(/(·\s*)\d+(\s+)материал\S*/, function (m, a, b) { return a + n + b + plural(n); });
+  }
+  function editLink(a) {
+    var tn = Array.prototype.filter.call(a.childNodes, function (n) { return n.nodeType === 3 && n.nodeValue.trim(); })[0];
+    var t = prompt('Название материала:', tn ? tn.nodeValue.trim() : ''); if (t === null) return;
+    var u = prompt('Ссылка (URL):', a.getAttribute('href') || ''); if (u === null) return;
+    if (u.trim()) a.setAttribute('href', u.trim());
+    if (tn) tn.nodeValue = ' ' + t.trim() + ' ';
+    else a.insertBefore(document.createTextNode(' ' + t.trim() + ' '), $('.mini-arrow', a));
+  }
+  function decBlock(b) {
+    var c = box('ctl-box'), a = kids(b, 'a.link')[0];
+    if (a) c.appendChild(btn('✎ ссылка', function () { var u = prompt('Ссылка (URL):', a.getAttribute('href') || ''); if (u !== null && u.trim()) a.setAttribute('href', u.trim()); }));
+    c.appendChild(btn('− удалить', function () { b.remove(); }));
+    b.appendChild(c);
+  }
+  function decLink(a) {
+    var c = box('ctl-box in-link');
+    c.appendChild(btn('✎', function () { editLink(a); }, 'Изменить название и ссылку'));
+    c.appendChild(btn('−', function () { var l = a.closest('details.lesson'); a.remove(); if (l) recount(l); }, 'Удалить материал'));
+    a.appendChild(c);
+  }
+  function decLesson(d) {
+    var links = $('.lesson-links', d); if (!links) return;
+    var bar = box('addbar-mat'); bar.appendChild(btn('+ материал', function () { addMaterial(d); }));
+    links.insertBefore(bar, links.firstChild);
+  }
+  function decList(list) {
+    var isL = !!$('details.lesson', list), bar = box('addbar');
+    bar.appendChild(btn(isL ? '+ занятие (вверху списка)' : '+ приложение / ссылка (вверху списка)', function () { isL ? addLesson(list) : addApp(list); }));
+    list.parentNode.insertBefore(bar, list);
+  }
+  function strip(n) {
+    $$('.ec,.badge', n).forEach(function (x) { x.remove(); });
+    $$('[contenteditable]', n).forEach(function (x) { x.removeAttribute('contenteditable'); });
+  }
+  function finish(n) {
+    decBlock(n);
+    var ds = $$('details.lesson', n); if (n.matches('details.lesson')) ds.push(n);
+    ds.forEach(decLesson); $$('.lesson-link', n).forEach(decLink); editable(n, true);
+  }
+  var blocks = function (list) { return kids(list, '.item,details.lesson'); };
+  function addApp(list) {
+    var src = blocks(list).filter(function (b) { return kids(b, 'a.link')[0]; })[0];
+    if (!src) { alert('В этом списке нет образца ссылки.'); return; }
+    var url = prompt('Ссылка (URL):', 'https://foreveryoungstudents.github.io/'); if (!url || !url.trim()) return;
+    var title = prompt('Название:', 'Новое приложение'); if (title === null) return;
+    var n = src.cloneNode(true); strip(n);
+    n.removeAttribute('data-updated'); n.setAttribute('data-created', today());
+    $('a.link', n).setAttribute('href', url.trim()); $('.title', n).textContent = title.trim(); $('.desc', n).textContent = 'Описание';
+    var up = $('.update', n); if (up) up.remove();
+    list.insertBefore(n, list.firstChild); finish(n);
+  }
+  function addLesson(list) {
+    var src = blocks(list).filter(function (b) { return b.matches('details.lesson') || $('details.lesson', b); })[0];
+    if (!src) { alert('В этом списке нет образца занятия.'); return; }
+    var title = prompt('Название занятия:', 'Новое занятие'); if (title === null) return;
+    var n = src.cloneNode(true); strip(n);
+    if (n.classList.contains('item')) { n.removeAttribute('data-updated'); n.setAttribute('data-created', today()); }
+    var d = n.matches('details.lesson') ? n : $('details.lesson', n); d.setAttribute('open', '');
+    $('.title', d).textContent = title.trim(); $('.desc', d).textContent = 'Описание · 0 материалов';
+    $('.lesson-links', d).innerHTML = '<p class="empty-note">Материалы скоро появятся.</p>';
+    var up = $('.update', n); if (up) up.remove();
+    list.insertBefore(n, list.firstChild); finish(n);
+  }
+  function addMaterial(d) {
+    var url = prompt('Ссылка на материал (URL):', 'https://foreveryoungstudents.github.io/'); if (!url || !url.trim()) return;
+    var t = prompt('Название материала:', 'Новый материал'); if (t === null) return;
+    var a = document.createElement('a'); a.className = 'lesson-link'; a.setAttribute('href', url.trim());
+    a.innerHTML = '<span class="mini-icon">↗</span> ' + esc(t.trim()) + ' <span class="mini-arrow">↗</span>';
+    var links = $('.lesson-links', d), bar = $('.addbar-mat', links), note = $('.empty-note', links);
+    if (note) note.remove();
+    links.insertBefore(a, bar ? bar.nextSibling : links.firstChild); decLink(a); recount(d);
+    var it = d.closest('.item'); if (it) it.setAttribute('data-updated', today());
+  }
+
+  $$('.topic .subsection > .list').forEach(function (list) {
+    decList(list); blocks(list).forEach(decBlock);
+    $$('details.lesson', list).forEach(decLesson); $$('.lesson-link', list).forEach(decLink);
+  });
+
+  function html() {
+    var c = document.documentElement.cloneNode(true);
+    c.removeAttribute('data-theme');
+    var m = c.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', META);
+    var liveU = $$('.update'), liveD = $$('details.lesson');
+    var cu = Array.prototype.slice.call(c.querySelectorAll('.update')), cd = Array.prototype.slice.call(c.querySelectorAll('details.lesson'));
+    cu.forEach(function (n, i) { if (hid.get(liveU[i]) === true) n.setAttribute('hidden', ''); else n.removeAttribute('hidden'); });
+    cd.forEach(function (n, i) { var o = opn.has(liveD[i]) ? opn.get(liveD[i]) : true; if (o) n.setAttribute('open', ''); else n.removeAttribute('open'); });
+    Array.prototype.slice.call(c.querySelectorAll('.ec,.ec-tb,.badge')).forEach(function (n) { n.remove(); });
+    Array.prototype.slice.call(c.querySelectorAll('[contenteditable]')).forEach(function (n) { n.removeAttribute('contenteditable'); });
+    var b = c.querySelector('body'); b.classList.remove('editing'); if (!b.getAttribute('class')) b.removeAttribute('class');
+    var i2 = c.querySelector('#themeIcon'), l2 = c.querySelector('#themeLabel'), b2 = c.querySelector('#themeToggle');
+    if (i2 && th.icon != null) i2.innerHTML = th.icon;
+    if (l2 && th.label != null) l2.textContent = th.label;
+    if (b2) { if (th.aria != null) b2.setAttribute('aria-label', th.aria); b2.removeAttribute('title'); }
+    var inst = c.querySelector('#installSection'); if (inst) inst.removeAttribute('hidden');
+    return '<!DOCTYPE html>\n' + c.outerHTML;
+  }
+  function save() {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([html()], { type: 'text/html' }));
+    a.download = 'index.html'; document.body.appendChild(a); a.click(); a.remove();
+    dirty = false; if (saveBtn) saveBtn.classList.remove('hot');
+  }
+  function setOn(v) {
+    on = v; document.body.classList.toggle('editing', v);
+    if (v) { $$('details.lesson').forEach(function (d) { d.open = true; }); $$('.update[hidden]').forEach(function (n) { n.hidden = false; }); }
+    editable(document, v); editBtn.textContent = v ? 'Готово' : 'Править';
+  }
+  var tb = document.createElement('div'); tb.className = 'ec-tb';
+  var editBtn = mkBtn('Править', function () { setOn(!on); });
+  saveBtn = mkBtn('Сохранить страницу', save);
+  tb.appendChild(editBtn); tb.appendChild(saveBtn); document.body.appendChild(tb);
+
+  document.addEventListener('click', function (e) {
+    if (!on) return; var t = e.target;
+    if (t.closest('.ec,.ec-tb')) { if (t.closest('a')) e.preventDefault(); return; }
+    if (t.closest('a,summary')) e.preventDefault();
+  }, true);
+  document.addEventListener('keydown', function (e) {
+    if (!on || !e.target.closest || !e.target.closest('[contenteditable="true"]')) return;
+    if (e.key === 'Enter' && !e.target.closest('.update ul')) { e.preventDefault(); return; }
+    if (e.key === ' ' && e.target.closest('summary')) { e.preventDefault(); document.execCommand('insertText', false, ' '); }
+  });
+  document.addEventListener('paste', function (e) {
+    if (!on || !e.target.closest || !e.target.closest('[contenteditable="true"]')) return;
+    e.preventDefault();
+    document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text/plain').replace(/\s*[\r\n]+\s*/g, ' '));
+  });
+  document.addEventListener('input', touch);
+  window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+})();
+</script>
+
+  <script>
   // Сколько дней показывать отметки «Новое» и «Обновлено».
   const FRESH_DAYS = 7;
 
