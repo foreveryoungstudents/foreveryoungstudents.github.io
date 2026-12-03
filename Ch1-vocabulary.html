@@ -51,13 +51,13 @@ h2{font-size:1rem;margin:14px 0 6px;color:var(--mut);border-bottom:1px solid var
 .editing .tr{filter:none}.editing .t{display:block}
 .editing [contenteditable]{outline:1px dashed var(--line);border-radius:3px;min-width:1em}
 .nt:empty{display:none}
-.sr{font-size:.8rem;color:var(--mut);letter-spacing:1px;white-space:nowrap}.sr b{color:#e0a800;font-weight:400}
+.bp{font-size:.8rem;color:var(--mut);white-space:nowrap}.bp:empty{display:none}.nm{color:var(--mut);font-size:.78rem}
 .editing .nt:empty{display:block}.editing .nt:empty::before{content:"заметка";opacity:.5}
 </style>
 </head><body>
 <main>
 <h1>In which Sophie talks to hats: Vocabulary</h1>
-<p class="sub">Howl’s Moving Castle, ch. 1 · 🎤 прочитайте слово или предложение вслух: запись сама остановится после 5 секунд тишины · оценка ★: 99–100% — 5, 95–98% — 4 · нажмите на пример, чтобы увидеть перевод</p>
+<p class="sub">Howl’s Moving Castle, ch. 1 · 🎤 прочитайте слово или предложение вслух: запись сама остановится после 3 секунд тишины · оценка в %: от 95% — засчитано · нажмите на пример, чтобы увидеть перевод</p>
 <div class="bar">
 <button id="bUK" class="on">British</button><button id="bUS">American</button>
 <label class="sp">Скорость <input type="range" id="sp" min="0.4" max="1.2" step="0.05" value="0.9"> <b id="spv">0.9×</b></label>
@@ -81,40 +81,49 @@ function wd(c){return c.querySelector(".w").textContent.trim()}
 function voice(){if(!synth)return null;var k=acc.toLowerCase();return synth.getVoices().find(function(v){return v.lang.replace("_","-").toLowerCase()===k})||null}
 function say(t,rate,end){if(!synth)return;synth.cancel();var u=new SpeechSynthesisUtterance(t);u.lang=acc;var v=voice();if(v)u.voice=v;u.rate=rate||spd;if(end)u.onend=end;synth.speak(u)}
 function upd(){var n=document.querySelectorAll(".c").length;$("#pg").textContent="Слова ✓ "+document.querySelectorAll(".c.done").length+"/"+n+" · Фразы ✓ "+document.querySelectorAll(".c.sdone").length+"/"+n}
-function toks(s){return(s.match(/[A-Za-z’']+/g)||[]).map(function(x){x=x.toLowerCase().replace(/[’']/g,"");return VAR[x]||x})}
-function cmp(t,h){var a0=toks(t),a=a0.filter(function(x){return!NAMES[x]}),b=toks(h),m=a.length,n=b.length,L=[],i,j,ok=[];
+function ws(s){return s.match(/[A-Za-z’']+/g)||[]}
+function cn(x){x=x.toLowerCase().replace(/[’']/g,"");return VAR[x]||x}
+function toks(s){return ws(s).map(cn)}
+function lev(a,b){var d=[],i,j;for(i=0;i<=a.length;i++)d[i]=[i];for(j=1;j<=b.length;j++)d[0][j]=j;
+for(i=1;i<=a.length;i++)for(j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+function sim(a,b){return a===b?100:Math.round(100*(1-lev(a,b)/Math.max(a.length,b.length,1)))}
+function cmp(t,h){var wo=ws(t),a=[],o=[],sk=[],i,j,k;
+wo.forEach(function(x){var c=cn(x);if(NAMES[c]){if(sk.indexOf(x)<0)sk.push(x)}else{a.push(c);o.push(x)}});
+var bo=ws(h),b=bo.map(cn),m=a.length,n=b.length,L=[],pr=[];
 for(i=0;i<=m;i++){L[i]=[];for(j=0;j<=n;j++)L[i][j]=0}
 for(i=1;i<=m;i++)for(j=1;j<=n;j++)L[i][j]=a[i-1]===b[j-1]?L[i-1][j-1]+1:Math.max(L[i-1][j],L[i][j-1]);
-i=m;j=n;while(i>0&&j>0){if(a[i-1]===b[j-1]){ok[i-1]=1;i--;j--}else if(L[i-1][j]>=L[i][j-1])i--;else j--}
-return{ok:ok,n:m,k:L[m][n],sk:a0.length-m}}
-function rate(p){return p>=99?5:p>=95?4:0}
-function msg(p,n){return n===5?"Отлично!":n===4?"Очень хорошо!":p>=85?"Так держать!":p>=60?"Попробуй ещё!":"Не сдавайся!"}
-function stars(e,n){e.innerHTML="<b>"+"★".repeat(n)+"</b>"+"☆".repeat(5-n)}
-function paint(c){var k=c.dataset.k,pw=scores["w:"+k]||0,ps=scores["s:"+k]||0,s=c.querySelectorAll(".sr");
-c.classList.toggle("done",pw>=95);c.classList.toggle("sdone",ps>=95);stars(s[0],rate(pw));stars(s[1],rate(ps))}
+i=m;j=n;while(i>0&&j>0){if(a[i-1]===b[j-1]){pr.unshift([i-1,j-1]);i--;j--}else if(L[i-1][j]>=L[i][j-1])i--;else j--}
+pr.push([m,n]);var miss=[],pi=-1,pj=-1;
+pr.forEach(function(p){var e=o.slice(pi+1,p[0]);if(e.length){var g=bo.slice(pj+1,p[1]);miss.push([e.join(" "),g.slice(0,4).join(" ")+(g.length>4?"…":"")])}pi=p[0];pj=p[1]});
+return{n:m,k:L[m][n],sk:sk,miss:miss}}
+function msg(p){return p>=99?"Отлично!":p>=95?"Очень хорошо!":p>=85?"Так держать!":p>=60?"Попробуй ещё!":"Не сдавайся!"}
+function paint(c){var k=c.dataset.k,pw=scores["w:"+k],ps=scores["s:"+k],s=c.querySelectorAll(".bp");
+c.classList.toggle("done",pw>=95);c.classList.toggle("sdone",ps>=95);s[0].textContent=pw>=0?pw+"%":"";s[1].textContent=ps>=0?ps+"%":""}
 var stopFn=null;
 function heads(){document.querySelectorAll("#out h2").forEach(function(h){h.textContent=h.dataset.g+" · "+h.nextElementSibling.children.length})}
 function train(c,b,sent){
 if(busy){if(stopFn&&b.classList.contains("rec"))stopFn();return}
 busy=true;b.classList.add("rec");
 var w=sent?c.querySelector(".en").textContent.trim():wd(c),fb=c.querySelector(".fb"),heard=[],interim="",err="",a=!SR,rd=false,shown=false,mr,url,ch=[],r,ac,an,buf,chk=0,t0=Date.now(),last=0,spoke=false;
-fb.textContent=SR?"Слушаю: читайте вслух. Запись остановится после 5 секунд тишины…":"Идёт запись: читайте вслух, она остановится после 5 секунд тишины. Распознавание речи здесь недоступно (нужен Chrome, Edge или Safari), оценки не будет.";
+fb.textContent=SR?"Слушаю: читайте вслух. Запись остановится после 3 секунд тишины…":"Идёт запись: читайте вслух, она остановится после 3 секунд тишины. Распознавание речи здесь недоступно (нужен Chrome, Edge или Safari), оценки не будет.";
 function hv(){last=Date.now();spoke=true}
 function stopAll(){clearInterval(chk);if(SR){try{r.stop()}catch(e){}}else{a=true;fin()}}
 stopFn=stopAll;
 function show(){if(shown)return;shown=true;stopFn=null;clearInterval(chk);try{if(ac)ac.close()}catch(e){}
 b.classList.remove("rec");busy=false;fb.textContent="";
 if(SR){if(!heard.length&&interim)heard.push(interim);
-if(!heard.length){fb.appendChild(el("span","no",err&&err!=="no-speech"&&err!=="aborted"?"Распознавание не сработало ("+err+"): проверьте доступ к микрофону и интернет.":"Речь не распознана: говорите ближе к микрофону и чётче."))}
-else{var txt=heard.join(" ").trim(),p,q;
-if(sent){q=cmp(w,txt);p=q.n?Math.round(q.k/q.n*100):0}
-else{var tg=norm(w);p=(norm(txt)===tg||toks(txt).indexOf(tg)>-1)?100:0}
-var n=rate(p),ln=el("span",n>=4?"ok":"no"),sx=el("span","sr");stars(sx,n);ln.appendChild(sx);
-ln.appendChild(document.createTextNode(" "+(sent?p+"% ("+q.k+" из "+q.n+" слов"+(q.sk?", имена не оцениваются":"")+") · ":"")+msg(p,n)));fb.appendChild(ln);
+if(!heard.length){var tech=err&&err!=="no-speech"&&err!=="aborted";
+fb.appendChild(el("span","no",tech?"Распознавание не сработало ("+err+"): проверьте доступ к микрофону и интернет.":"0% · Речь не распознана: говорите ближе к микрофону и чётче."))}
+else{var txt=heard.join(" ").trim(),p,q,ms=[],nm=[];
+if(sent){q=cmp(w,txt);p=q.n?Math.round(q.k/q.n*100):0;ms=q.miss;nm=q.sk}
+else{var tg=norm(w),cand=toks(txt).concat([norm(txt)]);p=0;cand.forEach(function(x){p=Math.max(p,sim(tg,x))});if(p<100)ms=[[w,txt]]}
+fb.appendChild(el("span",p>=95?"ok":"no",p+"% · "+msg(p)));
 fb.appendChild(el("div","fbs","Услышано: «"+txt+"»"));
+if(ms.length){var mt=ms.slice(0,6).map(function(x){return"«"+x[0]+"» → "+(x[1]?"«"+x[1]+"»":"не услышано")}).join("; ")+(ms.length>6?"; и ещё "+(ms.length-6):"");
+fb.appendChild(el("div","fbs","Не совпало (ожидалось → услышано): "+mt))}
+if(nm.length)fb.appendChild(el("div","fbs nm","Имена не проверяются: "+nm.join(", ")));
 var key=(sent?"s:":"w:")+c.dataset.k;if(!(scores[key]>=p)){scores[key]=p;save()}paint(c);upd()}}
-if(url){fb.appendChild(el("button","","▶ Вы",function(){new Audio(url).play()}));
-fb.appendChild(el("button","","⇄ Сравнить",function(){say(w,0,function(){new Audio(url).play()})}))}
+if(url){fb.appendChild(el("button","","▶ Прослушать",function(){new Audio(url).play()}))}
 else if(!SR)fb.textContent="Микрофон недоступен."}
 function fin(){if(!a)return;if(mr&&mr.state==="recording"){mr.stop();return}if(rd)show()}
 if(SR){r=new SR();r.lang=acc;r.maxAlternatives=1;r.continuous=true;r.interimResults=true;
@@ -124,7 +133,7 @@ r.onend=function(){a=true;clearInterval(chk);fin()};
 try{r.start()}catch(e){a=true;fin()}}
 chk=setInterval(function(){var n=Date.now();
 if(an){an.getFloatTimeDomainData(buf);var s=0;for(var i=0;i<buf.length;i++)s+=buf[i]*buf[i];if(Math.sqrt(s/buf.length)>.015)hv()}
-if((spoke&&n-last>5000)||(!spoke&&n-t0>8000)||n-t0>60000)stopAll()},200);
+if((spoke&&n-last>3000)||(!spoke&&n-t0>8000)||n-t0>60000)stopAll()},200);
 if(navigator.mediaDevices&&window.MediaRecorder&&(recOn||!SR)){navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){
 if(a){s.getTracks().forEach(function(t){t.stop()});rd=true;fin();return}
 try{ac=new(window.AudioContext||window.webkitAudioContext)();var so=ac.createMediaStreamSource(s);an=ac.createAnalyser();an.fftSize=1024;buf=new Float32Array(an.fftSize);so.connect(an)}catch(e){an=null}
@@ -135,10 +144,9 @@ var EDS=".w,.ipa,.rt,.nt,.en,.t",bEd=$("#bEd"),bSv=$("#bSv");
 function inp(){if(editing)bSv.hidden=false}
 function mk(d){
 var c=el("div","c");c.dataset.k=d.w;
-var h=el("div","h");h.appendChild(el("b","w",d.w));h.appendChild(el("span","ipa",d.i));h.appendChild(el("span","sr"));
+var h=el("div","h");h.appendChild(el("b","w",d.w));h.appendChild(el("span","ipa",d.i));h.appendChild(el("span","bp"));
 var bt=el("span","bt");
 bt.appendChild(el("button","","🔊",function(){say(wd(c))})).title="Послушать";
-bt.appendChild(el("button","","🐢",function(){say(wd(c),.5)})).title="Медленно";
 bt.appendChild(el("button","","🎤",function(){train(c,this)})).title="Сказать и проверить";
 bt.appendChild(el("button","del","−",function(){c.remove();heads();upd();inp()})).title="Удалить карточку";
 h.appendChild(bt);c.appendChild(h);
@@ -146,9 +154,8 @@ var tr=el("div","tr");tr.appendChild(el("span","rt",d.r));tr.appendChild(el("spa
 tr.onclick=function(){if(!editing)tr.classList.toggle("peek")};c.appendChild(tr);
 var ex=el("div","ex"),en=el("span","en");en.innerHTML=d.e;en.onclick=function(){if(!editing)c.classList.toggle("open")};
 ex.appendChild(en);ex.appendChild(el("button","","▶",function(){say(en.textContent)})).title="Послушать предложение";
-ex.appendChild(el("button","","🐢",function(){say(en.textContent,.6)})).title="Медленно";
 ex.appendChild(el("button","","🎤",function(){train(c,this,true)})).title="Прочитать предложение и проверить";
-ex.appendChild(el("span","sr"));ex.appendChild(el("span","t",d.t));c.appendChild(ex);c.appendChild(el("div","fb"));paint(c);return c}
+ex.appendChild(el("span","bp"));ex.appendChild(el("span","t",d.t));c.appendChild(ex);c.appendChild(el("div","fb"));paint(c);return c}
 var out=$("#out");
 function sec(g){var h=el("h2");h.dataset.g=g;out.appendChild(h);var gr=el("div","grid");out.appendChild(gr);
 out.appendChild(el("button","add","+ карточка",function(){var c=mk({w:"Word",i:"/ /",r:"перевод",n:"",e:"Example sentence.",t:"Перевод примера."});gr.appendChild(c);if(editing)ed(c,true);heads();upd();c.querySelector(".w").focus();inp()}));return gr}
