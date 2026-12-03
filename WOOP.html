@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Тренажёр ТРИЗ: найди приём</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#E8EDF0;--card:#F6F9FA;--ink:#16212B;--mute:#5B6B78;--line:#C5D0D8;--want:#2B45C9;--but:#B5482A;--ok:#1E7F55;--bad:#B5362A;--okbg:#D7EEE3;--badbg:#F4D9D4;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#12181E;--card:#1B242C;--ink:#E6EDF2;--mute:#97A7B3;--line:#2F3C47;--want:#8CA0FF;--but:#F0906F;--ok:#5FD39E;--bad:#F08A7E;--okbg:#17352A;--badbg:#3B1E1A}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#12181E;--card:#1B242C;--ink:#E6EDF2;--mute:#97A7B3;--line:#2F3C47;--want:#8CA0FF;--but:#F0906F;--ok:#5FD39E;--bad:#F08A7E;--okbg:#17352A;--badbg:#3B1E1A}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 "Golos Text",system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:24px 18px 48px}
+h1{font-size:30px;line-height:1.15;margin:8px 0 12px;font-weight:700;letter-spacing:-.01em}
+p{margin:0 0 14px}.mute{color:var(--mute);font-size:15px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--want);outline-offset:2px}
+.lv{display:grid;gap:10px;margin:20px 0}
+.lv button{display:flex;justify-content:space-between;align-items:baseline;gap:12px;text-align:left;padding:14px 16px;background:var(--card);border:1.5px solid var(--line);border-radius:10px}
+.lv button:hover{border-color:var(--want)}
+.lv b{font-weight:700}.lv span{color:var(--mute);font-size:14px}
+.top{display:flex;justify-content:space-between;font-size:15px;color:var(--mute);margin-bottom:8px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:18px}
+.bar i{display:block;height:100%;width:100%;background:var(--want);transition:width .1s linear}
+.bar.low i{background:var(--but)}
+.tension{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);margin-bottom:18px}
+.tension div{padding:16px}
+.tension .w{border-right:1.5px dashed var(--line);border-top:5px solid var(--want)}
+.tension .b{border-top:5px solid var(--but)}
+.tension small{display:block;font-weight:700;margin-bottom:6px;font-size:15px}
+.w small{color:var(--want)}.b small{color:var(--but)}
+@media (max-width:480px){.tension{grid-template-columns:1fr}.tension .w{border-right:0;border-bottom:1.5px dashed var(--line)}}
+.q{font-weight:500;margin-bottom:10px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;padding:12px 14px;background:var(--card);border:1.5px solid var(--line);border-radius:10px}
+.opt:hover:not(:disabled){border-color:var(--want)}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.bad{background:var(--badbg);border-color:var(--bad)}
+.opt.off{opacity:.35}
+.opt:disabled{cursor:default}
+.row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.btn{padding:11px 18px;border-radius:10px;border:1.5px solid var(--line);background:var(--card)}
+.btn.main{background:var(--want);border-color:var(--want);color:var(--bg);font-weight:700}
+.fb{margin-top:16px;padding:14px 16px;border-radius:10px;border-left:5px solid var(--ok);background:var(--okbg)}
+.fb.bad{border-color:var(--bad);background:var(--badbg)}
+.fb b{display:block;margin-bottom:4px}
+.big{font-size:56px;font-weight:700;line-height:1;margin:6px 0 4px}
+ul.log{list-style:none;padding:0;margin:16px 0}
+ul.log li{padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+ul.log li:before{content:"✓ ";color:var(--ok);font-weight:700}
+ul.log li.x:before{content:"✗ ";color:var(--bad)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+var D=[
+["Автобус должен вмещать много людей","но один длинный кузов не вписывается в городские повороты","Дробление","Кузов делят на отдельные секции: вместимость осталась, поворотливость выросла."],
+["Компрессор нужен для работы цеха","но его шум мешает людям","Вынесение","Выносят только мешающую часть — компрессор уходит в отдельное помещение."],
+["Удочка должна быть длинной на рыбалке","но в чехле она должна быть короткой","Матрёшка","Секции вкладываются друг в друга — получается телескопическая удочка."],
+["Нужны и диван, и кровать, и место для белья","но в комнате помещается один предмет мебели","Универсальность","Один предмет — диван-кровать с ящиком — выполняет сразу несколько функций."],
+["Стол должен быть большим для гостей","но в обычные дни он занимает полкомнаты","Динамичность","Раскладной стол меняет размер под ситуацию."],
+["Тормозить нужно сильно","но заблокированные колёса теряют сцепление","Периодическое действие","Антиблокировочная система тормозит импульсами вместо непрерывного нажатия."],
+["Хрупкий груз должен ехать далеко","но дорога трясёт","Заранее подложенная подушка","Амортизирующая упаковка готовится заранее, до удара."],
+["Бетонная балка должна выдерживать растяжение","но бетон под нагрузкой трескается","Предварительное антидействие","Арматуру заранее натягивают, создавая обратное напряжение."],
+["Пакет нужно вскрывать легко","но ножниц под рукой нет","Предварительное действие","Надрез делают заранее, на заводе."],
+["Людям нужно подняться на этаж без усилий","но лестница неподвижна","Наоборот","Вместо «человек идёт по ступеням» — ступени едут под человеком."],
+["Банкноту нужно проверять на подлинность","но нельзя её повреждать","Изменение окраски","Защитные метки видны только в ультрафиолете."],
+["Горячую кастрюлю нужно переставить","но руками её не взять","Посредник","Прихватка — промежуточный предмет между рукой и жаром."],
+["Ракете нужно много топлива для старта","но пустые баки потом тянут её вниз","Отбрасывание и регенерация","Отработавшие ступени отбрасывают."],
+["Парковка нужна в центре города","но свободной земли там нет","Переход в другое измерение","Многоуровневый паркинг растёт вверх и вниз."],
+["Камни в почках нужно разрушить","но без хирургического разреза","Механические колебания","Ультразвук или ударные волны дробят камень снаружи."],
+["Разъём должен вставляться только правильно","но симметричный штекер входит любой стороной","Асимметрия","Несимметричная форма не даёт ошибиться."],
+["Резец должен всегда оставаться острым","но стачивается, а замена занимает время","Самообслуживание","Самозатачивающийся инструмент обслуживает себя в работе."],
+["Ручка должна писать плавно","но острое перо царапает бумагу","Сферичность","Шарик на кончике катится вместо скольжения."],
+["При распиловке образуются опилки","но их негде хранить и они вредят","Обратить вред в пользу","Из опилок прессуют брикеты и плиты: вред стал сырьём."],
+["Печатающая головка должна работать без простоев","но при обратном ходе она ничего не печатает","Непрерывность полезного действия","Головка печатает в обоих направлениях."],
+["Чайник нужно выключить вовремя","но человек отвлёкся","Обратная связь","Свисток или автоотключение сообщают системе о состоянии."],
+["Шприц должен быть стерильным","но стерилизация дорога","Дешёвая недолговечность","Дешёвый одноразовый шприц заменяет дорогой многоразовый."],
+["Стойка должна быть лёгкой","но сплошной металл слишком тяжёлый","Пористые материалы","Внутри делают полости или ячейки: вес падает, а форма и прочность в основном остаются."],
+["Судно нужно перевести на другой уровень реки","но поднимать его против силы тяжести слишком затратно","Эквипотенциальность","В шлюзе уровни воды выравнивают, и судно переходит между ними без подъёма."],
+["Корпус ручки должен быть жёстким","но пальцам нужна мягкость","Местное качество","Разные части объекта получают разные свойства."],
+["Нужно узнать высоту дерева","но на него не залезть","Копирование","Измеряют копию: тень, фото или масштабную модель."],
+["Солнечная ячейка должна давать много энергии","но одна ячейка маломощна","Объединение","Однородные элементы соединяют в батарею: мощность складывается."],
+["Рекламный баннер должен висеть над городом","но он тяжёлый, а мотор для подъёма не нужен","Антивес","Вес компенсируют подъёмной силой: баннер крепят к воздушному шару или дирижаблю."],
+["Краску нужно нанести на деталь равномерно","но точно отмерить её количество трудно","Частичное или избыточное действие","Окунают с избытком, а лишнее стряхивают или отжимают."],
+["Пластиковую трубу нужно разрезать","но медленный рез успевает её нагреть, и она мнётся","Проскок","Режут так быстро, что материал не успевает нагреться и деформироваться."],
+["Собаку нужно удерживать на участке","но глухой забор дорог и закрывает вид","Замена механической схемы","Вместо физической ограды — электронный периметр и ошейник с сигналом."],
+["Шина должна гасить удары и держать нагрузку","но сплошная резина тяжёлая и жёсткая","Пневмо- и гидроконструкции","Вместо твёрдого наполнителя — воздух под давлением: шина упругая и лёгкая."],
+["Теплица должна быть лёгкой и дешёвой","но стеклянные стены тяжёлые и бьются","Гибкие оболочки и тонкие плёнки","Стекло заменяют тонкой полиэтиленовой плёнкой."],
+["Стенки печи для жидкого металла должны быть стойкими","но металл их разъедает","Однородность","Стенки делают из того же материала: на них застывает слой самого металла, и он защищает печь."],
+["Сок нужно перевезти в большом количестве","но возить вместе с ним воду слишком дорого","Изменение физико-химических параметров","Сок упаривают до концентрата и разбавляют уже на месте: меняется концентрация."],
+["Хранить тепло нужно в небольшом объёме","но нагретая вода быстро остывает","Фазовые переходы","Используют тепло фазового перехода: при кристаллизации солевая грелка отдаёт запасённое тепло."],
+["Две детали нужно соединить с натягом","но запрессовать их вручную невозможно","Тепловое расширение","Охватывающую деталь нагревают, она расширяется, её надевают, и при остывании она плотно сжимается."],
+["Толстый стальной лист нужно резать быстро","но обычное пламя горелки слишком слабое","Сильные окислители","В горелку подают чистый кислород вместо воздуха: горение резко усиливается."],
+["Шов на титане нужно сварить","но на воздухе раскалённый металл окисляется и становится хрупким","Инертная среда","Сварку ведут в аргоне, который не вступает в реакцию."],
+["Лыжа должна быть лёгкой и жёсткой","но однородный материал даёт либо одно, либо другое","Композиционные материалы","Слои стекловолокна, смолы и дерева соединяют свойства разных материалов."]
+];
+var EXTRA=[];
+var POOL=D.map(function(d){return d[2]}).concat(EXTRA);
+var LV=[{n:"Разминка",t:1.5,o:3,h:1},{n:"Стандарт",t:1,o:4,h:1},{n:"Сложно",t:.7,o:5,h:1},{n:"Эксперт",t:.45,o:6,h:0}];
+var BASE=30,app=document.getElementById("app");
+var GROUPS=[[2,4,11,13,3,1,0,26,27,32],[9,15,17,21,20,12,22,30,31,34],[8,6,10,14,24,18,28,29,36,38],[5,7,16,19,23,25,33,35,37,39]];
+var S={};
+function shu(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function best(l,v){try{if(v!==undefined){localStorage.setItem("triz-best-"+l,v);return v}return +localStorage.getItem("triz-best-"+l)||0}catch(e){return v||0}}
+function stop(){clearInterval(S.tm)}
+function start(){
+  stop();
+  app.innerHTML='<h1>Найди приём ТРИЗ</h1><p>В каждом задании два требования тянут систему в разные стороны. Выберите приём, который снимает противоречие.</p><p class="mute">У каждого уровня свой набор заданий, без повторов между уровнями. Чем выше уровень, тем сложнее приёмы, больше вариантов и меньше времени.</p><div class="lv">'+
+  LV.map(function(l,i){return '<button data-l="'+i+'"><b>'+l.n+'</b><span>'+GROUPS[i].length+' заданий · '+l.o+' варианта · '+Math.round(BASE*l.t)+' с · рекорд '+best(i)+'</span></button>'}).join("")+'</div>';
+  app.querySelectorAll("[data-l]").forEach(function(b){b.onclick=function(){begin(+b.dataset.l)}});
+}
+function begin(l){S={l:l,q:shu(GROUPS[l].map(function(k){return D[k]})),i:0,score:0,streak:0,log:[]};S.n=S.q.length;task()}
+function task(){
+  var L=LV[S.l],d=S.q[S.i];
+  var set=[d[2]];var fill=shu(POOL.filter(function(p){return p!==d[2]}));
+  while(set.length<L.o)set.push(fill.shift());
+  S.opts=shu(set);S.d=d;S.locked=false;S.hint=false;S.total=BASE*L.t;S.left=S.total;
+  app.innerHTML='<div class="top"><span>Задание '+(S.i+1)+' из '+S.n+'</span><span>Очки '+S.score+' · серия '+S.streak+'</span></div><div class="bar" id="bar"><i></i></div>'+
+  '<div class="tension"><div class="w"><small>Нужно</small>'+d[0]+'</div><div class="b"><small>Но</small>'+d[1]+'</div></div>'+
+  '<div class="q">Какой приём разрешает противоречие?</div><div class="opts">'+
+  S.opts.map(function(o,i){return '<button class="opt" data-o="'+i+'">'+(i+1)+'. '+o+'</button>'}).join("")+'</div>'+
+  '<div class="row" id="row">'+(L.h?'<button class="btn" id="hint">Убрать лишнее (−5 очков)</button>':'')+'</div><div id="fb"></div>';
+  app.querySelectorAll(".opt").forEach(function(b){b.onclick=function(){pick(+b.dataset.o)}});
+  var h=document.getElementById("hint");if(h)h.onclick=hint;
+  stop();var t0=Date.now();
+  S.tm=setInterval(function(){
+    S.left=S.total-(Date.now()-t0)/1000;
+    var bar=document.getElementById("bar");if(!bar)return;
+    bar.firstChild.style.width=Math.max(0,S.left/S.total*100)+"%";
+    bar.className="bar"+(S.left/S.total<.25?" low":"");
+    if(S.left<=0)pick(-1);
+  },100);
+}
+function hint(){
+  if(S.locked||S.hint)return;S.hint=true;
+  var n=Math.min(2,S.opts.length-2),btns=app.querySelectorAll(".opt");
+  shu(S.opts.map(function(o,i){return i}).filter(function(i){return S.opts[i]!==S.d[2]})).slice(0,n).forEach(function(i){btns[i].disabled=true;btns[i].classList.add("off")});
+  document.getElementById("hint").disabled=true;
+}
+function pick(i){
+  if(S.locked)return;S.locked=true;stop();
+  var d=S.d,btns=app.querySelectorAll(".opt"),ok=i>=0&&S.opts[i]===d[2],gain=0;
+  btns.forEach(function(b,k){b.disabled=true;if(S.opts[k]===d[2])b.classList.add("ok");else if(k===i)b.classList.add("bad")});
+  if(ok){gain=(S.hint?5:10)+Math.ceil(Math.max(0,S.left)/S.total*5);S.streak++;S.score+=gain}else S.streak=0;
+  S.log.push({ok:ok,d:d});
+  var last=S.i===S.n-1;
+  document.getElementById("fb").innerHTML='<div class="fb'+(ok?'':' bad')+'"><b>'+(ok?'Верно, +'+gain:(i<0?'Время вышло':'Не совсем'))+'. Приём: «'+d[2]+'»</b>'+d[3]+'</div>'+
+  '<div class="row"><button class="btn main" id="next">'+(last?'Показать итог':'Дальше')+'</button></div>';
+  document.getElementById("row").style.display="none";
+  var n=document.getElementById("next");n.focus();n.onclick=function(){last?end():(S.i++,task())};
+}
+function end(){
+  var ok=S.log.filter(function(x){return x.ok}).length,b=best(S.l),rec=S.score>b;
+  if(rec)best(S.l,S.score);
+  app.innerHTML='<h1>Итог: '+ok+' из '+S.n+'</h1><div class="big">'+S.score+'</div><p class="mute">очков на уровне «'+LV[S.l].n+'»'+(rec?' — новый рекорд':'; рекорд '+b)+'</p>'+
+  '<ul class="log">'+S.log.map(function(x){return '<li class="'+(x.ok?'':'x')+'">'+x.d[0]+', '+x.d[1]+' → <b>'+x.d[2]+'</b></li>'}).join("")+'</ul>'+
+  '<div class="row"><button class="btn main" id="again">Ещё раз</button><button class="btn" id="menu">Выбрать уровень</button></div>';
+  document.getElementById("again").onclick=function(){begin(S.l)};
+  document.getElementById("menu").onclick=start;
+}
+document.addEventListener("keydown",function(e){
+  if(!S.opts)return;
+  var n=document.getElementById("next");
+  if(!S.locked&&/^[1-6]$/.test(e.key)&&+e.key<=S.opts.length){var b=app.querySelectorAll(".opt")[+e.key-1];if(b&&!b.disabled)pick(+e.key-1)}
+  else if(S.locked&&n&&e.key==="Enter"&&document.activeElement!==n)n.click();
+});
+start();
+</script>
+</body>
+</html>
