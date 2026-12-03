@@ -40,7 +40,6 @@ h2{font-size:1rem;margin:14px 0 6px;color:var(--mut);border-bottom:1px solid var
 .ex button{font:inherit;font-style:normal;border:0;background:transparent;color:var(--acc);cursor:pointer;padding:0 3px;border-radius:6px}
 .ex button.rec{background:var(--acc);color:#fff}
 .fbs{flex-basis:100%;font-size:.85rem}
-.mw.ok{color:var(--ok)}.mw.no{color:var(--acc);text-decoration:underline wavy}
 .t{display:none;font-style:normal;color:var(--mut)}
 .c.open .t,.showt .t{display:block}
 .fb{font-size:.82rem;margin-top:3px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
@@ -58,7 +57,7 @@ h2{font-size:1rem;margin:14px 0 6px;color:var(--mut);border-bottom:1px solid var
 </head><body>
 <main>
 <h1>In which Sophie talks to hats: Vocabulary</h1>
-<p class="sub">Howl’s Moving Castle, ch. 1 · 🎤 прочитайте слово или предложение вслух · оценка ★: 99–100% — 5, 95–98% — 4 · нажмите на пример, чтобы увидеть перевод</p>
+<p class="sub">Howl’s Moving Castle, ch. 1 · 🎤 прочитайте слово или предложение вслух: запись сама остановится после 5 секунд тишины · оценка ★: 99–100% — 5, 95–98% — 4 · нажмите на пример, чтобы увидеть перевод</p>
 <div class="bar">
 <button id="bUK" class="on">British</button><button id="bUS">American</button>
 <label class="sp">Скорость <input type="range" id="sp" min="0.4" max="1.2" step="0.05" value="0.9"> <b id="spv">0.9×</b></label>
@@ -75,17 +74,19 @@ try{scores=JSON.parse(localStorage.getItem("howl-scores")||"{}")}catch(e){}
 function save(){try{localStorage.setItem("howl-scores",JSON.stringify(scores))}catch(e){}}
 function $(q){return document.querySelector(q)}
 function el(t,c,x,f){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;if(f)e.onclick=f;return e}
-function norm(s){return s.toLowerCase().replace(/[^a-z]/g,"")}
+var NAMES={};"sophie sophies lettie letties martha marthas fanny fannys bessie bessies cesari cesaris chipping kingsbury howl howls suliman".split(" ").forEach(function(n){NAMES[n]=1});
+var VAR={molded:"moulded",parlor:"parlour",gray:"grey",neighbor:"neighbour",neighbors:"neighbours",color:"colour",colors:"colours",favorite:"favourite",honor:"honour",humor:"humour"};
+function norm(s){var x=s.toLowerCase().replace(/[^a-z]/g,"");return VAR[x]||x}
 function wd(c){return c.querySelector(".w").textContent.trim()}
 function voice(){if(!synth)return null;var k=acc.toLowerCase();return synth.getVoices().find(function(v){return v.lang.replace("_","-").toLowerCase()===k})||null}
 function say(t,rate,end){if(!synth)return;synth.cancel();var u=new SpeechSynthesisUtterance(t);u.lang=acc;var v=voice();if(v)u.voice=v;u.rate=rate||spd;if(end)u.onend=end;synth.speak(u)}
 function upd(){var n=document.querySelectorAll(".c").length;$("#pg").textContent="Слова ✓ "+document.querySelectorAll(".c.done").length+"/"+n+" · Фразы ✓ "+document.querySelectorAll(".c.sdone").length+"/"+n}
-function toks(s){return(s.match(/[A-Za-z’']+/g)||[]).map(function(x){return x.toLowerCase().replace(/[’']/g,"")})}
-function cmp(t,h){var a=toks(t),b=toks(h),m=a.length,n=b.length,L=[],i,j,ok=[];
+function toks(s){return(s.match(/[A-Za-z’']+/g)||[]).map(function(x){x=x.toLowerCase().replace(/[’']/g,"");return VAR[x]||x})}
+function cmp(t,h){var a0=toks(t),a=a0.filter(function(x){return!NAMES[x]}),b=toks(h),m=a.length,n=b.length,L=[],i,j,ok=[];
 for(i=0;i<=m;i++){L[i]=[];for(j=0;j<=n;j++)L[i][j]=0}
 for(i=1;i<=m;i++)for(j=1;j<=n;j++)L[i][j]=a[i-1]===b[j-1]?L[i-1][j-1]+1:Math.max(L[i-1][j],L[i][j-1]);
 i=m;j=n;while(i>0&&j>0){if(a[i-1]===b[j-1]){ok[i-1]=1;i--;j--}else if(L[i-1][j]>=L[i][j-1])i--;else j--}
-return{ok:ok,n:m,k:L[m][n]}}
+return{ok:ok,n:m,k:L[m][n],sk:a0.length-m}}
 function rate(p){return p>=99?5:p>=95?4:0}
 function msg(p,n){return n===5?"Отлично!":n===4?"Очень хорошо!":p>=85?"Так держать!":p>=60?"Попробуй ещё!":"Не сдавайся!"}
 function stars(e,n){e.innerHTML="<b>"+"★".repeat(n)+"</b>"+"☆".repeat(5-n)}
@@ -96,35 +97,40 @@ function heads(){document.querySelectorAll("#out h2").forEach(function(h){h.text
 function train(c,b,sent){
 if(busy){if(stopFn&&b.classList.contains("rec"))stopFn();return}
 busy=true;b.classList.add("rec");
-var w=sent?c.querySelector(".en").textContent.trim():wd(c),fb=c.querySelector(".fb"),heard=[],conf=[],err="",a=!SR,rd=false,shown=false,mr,url,ch=[];
-fb.textContent=SR?(sent?"Читайте вслух; закончив, нажмите 🎤 ещё раз…":"Говорите…"):"Идёт запись"+(sent?": закончив, нажмите 🎤 ещё раз":" (3 с)")+". Распознавание речи здесь недоступно: нужен Chrome, Edge или Safari.";
-stopFn=function(){if(SR){try{r.stop()}catch(e){}}else{a=true;fin()}};
-function show(){if(shown)return;shown=true;stopFn=null;b.classList.remove("rec");busy=false;fb.textContent="";
-if(SR){
+var w=sent?c.querySelector(".en").textContent.trim():wd(c),fb=c.querySelector(".fb"),heard=[],interim="",err="",a=!SR,rd=false,shown=false,mr,url,ch=[],r,ac,an,buf,chk=0,t0=Date.now(),last=0,spoke=false;
+fb.textContent=SR?"Слушаю: читайте вслух. Запись остановится после 5 секунд тишины…":"Идёт запись: читайте вслух, она остановится после 5 секунд тишины. Распознавание речи здесь недоступно (нужен Chrome, Edge или Safari), оценки не будет.";
+function hv(){last=Date.now();spoke=true}
+function stopAll(){clearInterval(chk);if(SR){try{r.stop()}catch(e){}}else{a=true;fin()}}
+stopFn=stopAll;
+function show(){if(shown)return;shown=true;stopFn=null;clearInterval(chk);try{if(ac)ac.close()}catch(e){}
+b.classList.remove("rec");busy=false;fb.textContent="";
+if(SR){if(!heard.length&&interim)heard.push(interim);
 if(!heard.length){fb.appendChild(el("span","no",err&&err!=="no-speech"&&err!=="aborted"?"Распознавание не сработало ("+err+"): проверьте доступ к микрофону и интернет.":"Речь не распознана: говорите ближе к микрофону и чётче."))}
-else{var p=0,q,hd="";
-if(sent){q=cmp(w,heard.join(" "));p=q.n?Math.round(q.k/q.n*100):0}
-else{var tg=norm(w),ix=-1;heard.forEach(function(h,i){if(ix<0&&(norm(h)===tg||toks(h).indexOf(tg)>-1))ix=i});
-if(ix>=0){var cf=conf[ix]>0?Math.round(conf[ix]*100):100;p=ix===0?Math.max(95,cf):90}
-hd=" · услышано: «"+heard[0]+"»"}
-var n=rate(p),ln=el("span",n>=4?"ok":"no"),sx=el("span","sr");stars(sx,n);ln.appendChild(sx);ln.appendChild(document.createTextNode(" "+p+"% · "+msg(p,n)+hd));fb.appendChild(ln);
-var key=(sent?"s:":"w:")+c.dataset.k;if(!(scores[key]>=p)){scores[key]=p;save()}paint(c);upd();
-if(sent){var ms=el("div","fbs"),ix2=0;(w.match(/[A-Za-z’']+|[^A-Za-z’']+/g)||[]).forEach(function(x){if(/^[A-Za-z’']/.test(x)){ms.appendChild(el("span","mw "+(q.ok[ix2++]?"ok":"no"),x))}else ms.appendChild(document.createTextNode(x))});fb.appendChild(ms)}}}
+else{var txt=heard.join(" ").trim(),p,q;
+if(sent){q=cmp(w,txt);p=q.n?Math.round(q.k/q.n*100):0}
+else{var tg=norm(w);p=(norm(txt)===tg||toks(txt).indexOf(tg)>-1)?100:0}
+var n=rate(p),ln=el("span",n>=4?"ok":"no"),sx=el("span","sr");stars(sx,n);ln.appendChild(sx);
+ln.appendChild(document.createTextNode(" "+(sent?p+"% ("+q.k+" из "+q.n+" слов"+(q.sk?", имена не оцениваются":"")+") · ":"")+msg(p,n)));fb.appendChild(ln);
+fb.appendChild(el("div","fbs","Услышано: «"+txt+"»"));
+var key=(sent?"s:":"w:")+c.dataset.k;if(!(scores[key]>=p)){scores[key]=p;save()}paint(c);upd()}}
 if(url){fb.appendChild(el("button","","▶ Вы",function(){new Audio(url).play()}));
 fb.appendChild(el("button","","⇄ Сравнить",function(){say(w,0,function(){new Audio(url).play()})}))}
 else if(!SR)fb.textContent="Микрофон недоступен."}
 function fin(){if(!a)return;if(mr&&mr.state==="recording"){mr.stop();return}if(rd)show()}
-if(SR){var r=new SR();r.lang=acc;r.maxAlternatives=sent?1:5;r.continuous=!!sent;
-r.onresult=function(e){if(sent){for(var i=e.resultIndex;i<e.results.length;i++)heard.push(e.results[i][0].transcript)}else for(var k=0;k<e.results[0].length;k++){heard.push(e.results[0][k].transcript);conf.push(e.results[0][k].confidence)}};
-r.onerror=function(e){err=e.error||"error";a=true;fin()};r.onend=function(){a=true;fin()};
-try{r.start()}catch(e){a=true}
-setTimeout(function(){try{r.stop()}catch(e){}},sent?40000:6000)}
-else setTimeout(function(){a=true;fin()},sent?30000:3000);
+if(SR){r=new SR();r.lang=acc;r.maxAlternatives=1;r.continuous=true;r.interimResults=true;
+r.onresult=function(e){for(var i=e.resultIndex;i<e.results.length;i++){var s=e.results[i][0].transcript;if(e.results[i].isFinal)heard.push(s);else interim=s}hv()};
+r.onerror=function(e){err=e.error||"error";a=true;clearInterval(chk);fin()};
+r.onend=function(){a=true;clearInterval(chk);fin()};
+try{r.start()}catch(e){a=true;fin()}}
+chk=setInterval(function(){var n=Date.now();
+if(an){an.getFloatTimeDomainData(buf);var s=0;for(var i=0;i<buf.length;i++)s+=buf[i]*buf[i];if(Math.sqrt(s/buf.length)>.015)hv()}
+if((spoke&&n-last>5000)||(!spoke&&n-t0>8000)||n-t0>60000)stopAll()},200);
 if(navigator.mediaDevices&&window.MediaRecorder&&(recOn||!SR)){navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){
 if(a){s.getTracks().forEach(function(t){t.stop()});rd=true;fin();return}
+try{ac=new(window.AudioContext||window.webkitAudioContext)();var so=ac.createMediaStreamSource(s);an=ac.createAnalyser();an.fftSize=1024;buf=new Float32Array(an.fftSize);so.connect(an)}catch(e){an=null}
 mr=new MediaRecorder(s);mr.ondataavailable=function(e){ch.push(e.data)};
 mr.onstop=function(){url=URL.createObjectURL(new Blob(ch,{type:mr.mimeType}));s.getTracks().forEach(function(t){t.stop()});rd=true;fin()};
-mr.start()}).catch(function(){rd=true;fin()})}else{rd=true;fin()}}
+mr.start()}).catch(function(){rd=true;if(!SR)a=true;fin()})}else{rd=true;if(!SR)a=true;fin()}}
 var EDS=".w,.ipa,.rt,.nt,.en,.t",bEd=$("#bEd"),bSv=$("#bSv");
 function inp(){if(editing)bSv.hidden=false}
 function mk(d){
@@ -152,9 +158,9 @@ heads();upd();
 function tog(id,cls){var b=$(id);b.onclick=function(){b.classList.toggle("on",document.body.classList.toggle(cls))}}
 tog("#bT","showt");tog("#bH","hidem");tog("#bF","onlytodo");
 var cfg={},sp=$("#sp");try{cfg=JSON.parse(localStorage.getItem("howl-cfg")||"{}")}catch(e){}
-function sc(){try{localStorage.setItem("howl-cfg",JSON.stringify({acc:acc,spd:spd,rec:recOn}))}catch(e){}}
+function sc(){try{localStorage.setItem("howl-cfg",JSON.stringify({acc:acc,spd:spd,rec2:recOn}))}catch(e){}}
 if(cfg.spd>=.4&&cfg.spd<=1.2)spd=cfg.spd;
-recOn=typeof cfg.rec==="boolean"?cfg.rec:!(window.matchMedia&&matchMedia("(pointer:coarse)").matches);
+recOn=typeof cfg.rec2==="boolean"?cfg.rec2:true;
 function spv(){$("#spv").textContent=spd.toFixed(2).replace(/0$/,"")+"×"}
 sp.value=spd;spv();sp.oninput=function(){spd=parseFloat(sp.value);spv();sc()};
 var bRec=$("#bRec");bRec.classList.toggle("on",recOn);bRec.onclick=function(){recOn=!recOn;bRec.classList.toggle("on",recOn);sc()};
