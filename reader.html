@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>try{var _t=localStorage.getItem('reader-theme');if(_t==='light'||_t==='dark')document.documentElement.setAttribute('data-theme',_t)}catch(e){}</script>
 <title>Reader</title>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -10,22 +11,37 @@
 
 :root{
   --bg:#f5f0e8; --bg2:#fff; --bg3:#ede7d9;
-  --text:#1a1610; --text2:#6b6254; --text3:#a09484;
+  --text:#1a1610; --text2:#6b6254; --text3:#85796a;
   --accent:#2d5a8e; --accent2:#1a3d63; --accent-bg:#e8f0f9;
   --border:rgba(0,0,0,.10); --border2:rgba(0,0,0,.18);
   --hl-bg:#fffbea; --hl-border:#d4a830;
   --word-bg:#d4e8ff;
   --shadow:0 2px 12px rgba(0,0,0,.10);
+  --btn-bg:#e4dcc9; --btn-bd:rgba(0,0,0,.42);
+  color-scheme:light;
 }
-@media(prefers-color-scheme:dark){:root{
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#15130f; --bg2:#1e1b16; --bg3:#26231c;
-  --text:#ede7d9; --text2:#8a8070; --text3:#5a5448;
+  --text:#ede7d9; --text2:#8a8070; --text3:#7d7565;
   --accent:#6fa3d4; --accent2:#8cbde0; --accent-bg:#162438;
   --border:rgba(255,255,255,.08); --border2:rgba(255,255,255,.15);
   --hl-bg:#2a2410; --hl-border:#8a7025;
   --word-bg:#1a3050;
   --shadow:0 2px 16px rgba(0,0,0,.4);
+  --btn-bg:#38332a; --btn-bd:rgba(255,255,255,.36);
+  color-scheme:dark;
 }}
+:root[data-theme="dark"]{
+  --bg:#15130f; --bg2:#1e1b16; --bg3:#26231c;
+  --text:#ede7d9; --text2:#8a8070; --text3:#7d7565;
+  --accent:#6fa3d4; --accent2:#8cbde0; --accent-bg:#162438;
+  --border:rgba(255,255,255,.08); --border2:rgba(255,255,255,.15);
+  --hl-bg:#2a2410; --hl-border:#8a7025;
+  --word-bg:#1a3050;
+  --shadow:0 2px 16px rgba(0,0,0,.4);
+  --btn-bg:#38332a; --btn-bd:rgba(255,255,255,.36);
+  color-scheme:dark;
+}
 
 body{font-family:'Libre Baskerville',Georgia,serif;background:var(--bg);color:var(--text);min-height:100vh}
 
@@ -48,9 +64,11 @@ body{font-family:'Libre Baskerville',Georgia,serif;background:var(--bg);color:va
   white-space:normal;
 }
 @media(prefers-color-scheme:dark){
-  #tt-box{background:#eee8df;color:#1a1610}
-  #tt-lbl,#tt-note{color:#8a8070!important}
+  :root:not([data-theme="light"]) #tt-box{background:#eee8df;color:#1a1610}
+  :root:not([data-theme="light"]) #tt-lbl,:root:not([data-theme="light"]) #tt-note{color:#8a8070!important}
 }
+:root[data-theme="dark"] #tt-box{background:#eee8df;color:#1a1610}
+:root[data-theme="dark"] #tt-lbl,:root[data-theme="dark"] #tt-note{color:#8a8070!important}
 #tt-lbl{font-size:11px;font-weight:500;color:#7a7060;letter-spacing:.05em;text-transform:uppercase;margin-bottom:4px}
 #tt-trans{font-family:'Libre Baskerville',serif;font-size:15px;margin-bottom:2px}
 #tt-note{font-size:11px;color:#7a7060;margin-top:2px}
@@ -74,8 +92,11 @@ select:focus{outline:2px solid var(--accent);outline-offset:1px}
 .rate-disp{font-family:'DM Mono',monospace;font-size:12px;color:var(--text2);min-width:30px}
 input[type=range]{
   -webkit-appearance:none;appearance:none;
-  width:72px;height:3px;border-radius:2px;background:var(--border2);cursor:pointer;outline:none;
+  width:72px;height:3px;border-radius:2px;background:var(--btn-bd);cursor:pointer;outline:none;
 }
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border:none;border-radius:50%;background:var(--accent);cursor:pointer}
+#theme-btn{padding:0;width:32px;height:30px;justify-content:center;font-size:14px;flex-shrink:0}
+.rate-wrap{flex-shrink:0}
 input[type=range]::-webkit-slider-thumb{
   -webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--accent);cursor:pointer;
 }
@@ -104,24 +125,25 @@ textarea:focus{outline:2px solid var(--accent)}
 .btn-row{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;margin-bottom:.5rem}
 
 button{
-  appearance:none;border:1px solid var(--border2);border-radius:7px;
-  background:var(--bg2);color:var(--text);font-family:'DM Mono',monospace;
+  appearance:none;border:1px solid var(--btn-bd);border-radius:7px;
+  background:var(--btn-bg);color:var(--text);font-family:'DM Mono',monospace;
   font-size:12px;font-weight:500;padding:7px 14px;cursor:pointer;
   display:inline-flex;align-items:center;gap:5px;
   transition:background .15s,color .15s,border-color .15s;letter-spacing:.02em;
+  box-shadow:0 1px 2px rgba(0,0,0,.18);
 }
 button:hover{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
 button:active{transform:scale(.97)}
 button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
 button.primary:hover{background:var(--accent2);border-color:var(--accent2);color:#fff}
-.ghost{background:none;border:none;color:var(--accent);font-size:12px;padding:0;cursor:pointer;
-  font-family:'DM Mono',monospace;text-decoration:underline;text-underline-offset:3px;letter-spacing:.02em}
-.ghost:hover{color:var(--accent2);background:none}
+.ghost{background:var(--btn-bg);border:1px solid var(--btn-bd);color:var(--text);font-size:12px;padding:6px 12px;border-radius:7px;cursor:pointer;
+  font-family:'DM Mono',monospace;text-decoration:none;letter-spacing:.02em;box-shadow:0 1px 2px rgba(0,0,0,.18)}
+.ghost:hover{color:var(--accent);background:var(--accent-bg);border-color:var(--accent)}
 
 #reader{display:none}
 .book-title{font-size:1.45rem;font-weight:700;line-height:1.3;margin-bottom:.4rem;font-style:italic}
 .book-meta{display:flex;align-items:center;flex-wrap:wrap;gap:.75rem;font-family:'DM Mono',monospace;font-size:11px;color:var(--text3);letter-spacing:.04em;margin-bottom:1.5rem}
-.msep{color:var(--border2)}
+.msep{display:none}
 .progress-wrap{height:2px;background:var(--border);border-radius:1px;margin-bottom:1.5rem;overflow:hidden}
 .progress-fill{height:100%;background:var(--accent);border-radius:1px;transition:width .4s;width:0%}
 
@@ -133,13 +155,15 @@ button.primary:hover{background:var(--accent2);border-color:var(--accent2);color
   box-shadow:0 2px 8px rgba(0,0,0,.05);
 }
 .pb{width:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;flex-shrink:0}
-#play-info{font-family:'DM Mono',monospace;font-size:11px;color:var(--text2);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.02em}
+#vol-wrap{flex:1;min-width:0;display:flex;align-items:center;gap:8px}
+#rate{flex:1;width:auto;min-width:40px;max-width:220px}
+#play-info{font-family:'DM Mono',monospace;font-size:11px;color:var(--text2);flex:0 0 auto;white-space:nowrap;letter-spacing:.02em}
 
 .dd{position:relative;display:inline-block}
-.dd-menu{display:none;position:absolute;top:100%;left:0;margin-top:6px;z-index:260;min-width:220px;padding:4px;background:var(--bg2);border:1px solid var(--border2);border-radius:8px;box-shadow:var(--shadow);flex-direction:column;gap:2px}
+.dd-menu{display:none;position:absolute;top:100%;left:0;margin-top:6px;z-index:260;min-width:220px;padding:6px;background:var(--bg2);border:1px solid var(--btn-bd);border-radius:8px;box-shadow:var(--shadow);flex-direction:column;gap:6px}
 .dd.open .dd-menu{display:flex}
-.dd-item{border:none;background:none;width:100%;justify-content:flex-start;text-align:left;font-size:12px;padding:8px 10px;border-radius:5px;white-space:nowrap;letter-spacing:.02em}
-.dd-item:hover{background:var(--accent-bg);color:var(--accent);border:none}
+.dd-item{border:1px solid var(--btn-bd);background:var(--btn-bg);width:100%;justify-content:flex-start;text-align:left;font-size:12px;padding:8px 10px;border-radius:6px;white-space:nowrap;letter-spacing:.02em;box-shadow:none}
+.dd-item:hover{background:var(--accent-bg);color:var(--accent);border-color:var(--accent)}
 .dd-item:disabled{opacity:.5;cursor:default}
 .w[data-vw]{box-shadow:inset 0 -2px 0 var(--accent)}
 #wp{position:fixed;z-index:400;display:none;width:260px;background:var(--bg2);border:1px solid var(--border2);border-radius:10px;box-shadow:0 8px 32px rgba(0,0,0,.3);padding:10px 12px;font-family:'DM Mono',monospace;font-size:12px;color:var(--text2)}
@@ -157,6 +181,35 @@ button.primary:hover{background:var(--accent2);border-color:var(--accent2);color
 .dww{font-weight:500;color:var(--text)}
 .dwr{font-family:'Libre Baskerville',serif;font-size:13px;color:var(--text);margin-top:1px}
 .dwc{font-family:'Libre Baskerville',serif;font-style:italic;font-size:11px;color:var(--text3);margin-top:3px;line-height:1.4}
+.ibtn{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:1px solid var(--btn-bd);background:var(--btn-bg);color:var(--text2);cursor:pointer;margin:0 6px 0 0;vertical-align:middle;position:relative;top:-1px;padding:0;font-size:10px;line-height:1;transition:all .15s}
+.ibtn:hover,.ibtn.act{background:var(--accent);border-color:var(--accent);color:#fff}
+.para.drop,.pimgs.drop{outline:2px dashed var(--accent);outline-offset:4px;border-radius:6px}
+.pimgs:empty{display:none}
+.pimgs{margin:.1rem 0 1.4rem}
+.pimg{margin:.7rem 0;text-align:center}
+.pimg-in{display:inline-block;position:relative;max-width:100%}
+.pimg img{display:block;max-width:100%;max-height:70vh;border-radius:8px;border:1px solid var(--border2);box-shadow:var(--shadow);background:var(--bg2)}
+.pimg figcaption{display:block;margin:.45rem auto 0;max-width:42rem;font-family:'Libre Baskerville',serif;font-style:italic;font-size:13px;line-height:1.5;color:var(--text2);outline:none;border-radius:4px;padding:2px 6px}
+.pimg figcaption:empty::before{content:attr(data-ph);color:var(--text3)}
+.pimg figcaption:focus{background:var(--accent-bg)}
+.pimg-x{position:absolute;top:6px;right:6px;width:26px;height:26px;padding:0;border-radius:50%;justify-content:center;font-size:12px;opacity:.9}
+#ip{position:fixed;z-index:400;display:none;width:250px;background:var(--bg2);border:1px solid var(--btn-bd);border-radius:10px;box-shadow:0 8px 32px rgba(0,0,0,.3);padding:10px;font-family:'DM Mono',monospace;font-size:11px;line-height:1.55;color:var(--text2)}
+#ip.open{display:block}
+#ip .ghost{width:100%;justify-content:center;margin-bottom:8px}
+#vp{width:min(380px,calc(100% - 24px));max-height:75vh}
+#vp-body{overflow:auto;padding:12px 14px;font-family:'DM Mono',monospace;font-size:12px;line-height:1.55;color:var(--text2)}
+.vp-sec{margin-bottom:16px}
+.vp-lbl{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--text3);margin:0 0 6px}
+.vp-seg{display:flex;flex-direction:column;gap:6px}
+.vp-seg button{justify-content:flex-start;width:100%}
+.vp-chk{display:flex;gap:8px;align-items:center;margin-top:10px;cursor:pointer;color:var(--text)}
+.vp-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#vp select{width:100%;height:32px}
+#vp p{margin:8px 0 0;font-size:11px;color:var(--text3)}
+#vp textarea{display:block;width:100%;min-height:150px;resize:vertical;background:var(--bg3);color:var(--text);border:1px solid var(--btn-bd);border-radius:6px;padding:8px;font-family:'DM Mono',monospace;font-size:12px;margin:8px 0}
+#vp input[type=text]{width:100%;height:32px;padding:0 8px;background:var(--bg3);color:var(--text);border:1px solid var(--btn-bd);border-radius:6px;font-family:inherit;font-size:12px;margin-top:8px}
+#vp details{border:1px solid var(--border2);border-radius:8px;padding:8px 10px}
+#vp summary{cursor:pointer;font-weight:500;color:var(--text)}
 .hint-bar{margin-bottom:1.75rem;padding:9px 14px;background:var(--accent-bg);border-left:3px solid var(--accent);border-radius:0 6px 6px 0;font-family:'DM Mono',monospace;font-size:11px;color:var(--text2);letter-spacing:.03em;line-height:1.6}
 
 .para{margin-bottom:2rem;font-size:18px;line-height:1.9;font-weight:400}
@@ -166,7 +219,7 @@ button.primary:hover{background:var(--accent2);border-color:var(--accent2);color
 .sbtn{
   display:inline-flex;align-items:center;justify-content:center;
   width:20px;height:20px;border-radius:50%;
-  border:1px solid var(--border2);background:var(--bg2);color:var(--text3);
+  border:1px solid var(--btn-bd);background:var(--btn-bg);color:var(--text2);
   cursor:pointer;font-size:9px;margin:0 3px;vertical-align:middle;
   position:relative;top:-1px;transition:all .15s;padding:0;flex-shrink:0;
 }
@@ -179,16 +232,16 @@ button.primary:hover{background:var(--accent2);border-color:var(--accent2);color
 .w:hover{background:var(--word-bg)}
 
 
-.mbtn{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:1px solid var(--border2);background:var(--bg2);color:var(--text3);cursor:pointer;margin:0 3px 0 0;vertical-align:middle;position:relative;top:-1px;padding:0;transition:all .15s}
+.mbtn{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:1px solid var(--btn-bd);background:var(--btn-bg);color:var(--text2);cursor:pointer;margin:0 3px 0 0;vertical-align:middle;position:relative;top:-1px;padding:0;transition:all .15s}
 .mbtn:hover{background:var(--accent);border-color:var(--accent);color:#fff}
 .mbtn.rec{background:#c0392b;border-color:#c0392b;color:#fff;animation:pulse 1.1s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 5px rgba(192,57,43,.25)}}
-.tbtn{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:1px solid var(--border2);background:var(--bg2);color:var(--text3);cursor:pointer;margin:0 3px 0 0;vertical-align:middle;position:relative;top:-1px;padding:0;font-size:10px;line-height:1;transition:all .15s}
+.tbtn{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:1px solid var(--btn-bd);background:var(--btn-bg);color:var(--text2);cursor:pointer;margin:0 3px 0 0;vertical-align:middle;position:relative;top:-1px;padding:0;font-size:10px;line-height:1;transition:all .15s}
 .tbtn:hover,.tbtn.act{background:var(--accent);border-color:var(--accent);color:#fff}
 .stx{display:none;margin:.35rem 0 .7rem 26px;padding:.3rem .8rem;border-left:3px solid var(--accent);background:var(--accent-bg);border-radius:0 6px 6px 0;font-size:15px;line-height:1.6;color:var(--text2)}
 .stx.on{display:block}
 .stx.load{font-style:italic;opacity:.6}
-.kbtn{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:1px solid var(--border2);background:var(--bg2);color:var(--text3);cursor:pointer;margin:0 3px 0 0;vertical-align:middle;position:relative;top:-1px;padding:0;transition:all .15s}
+.kbtn{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:1px solid var(--btn-bd);background:var(--btn-bg);color:var(--text2);cursor:pointer;margin:0 3px 0 0;vertical-align:middle;position:relative;top:-1px;padding:0;transition:all .15s}
 .kbtn svg{fill:none;stroke:currentColor}
 .kbtn:hover{border-color:#d4a830;color:#b8901f;background:var(--hl-bg)}
 .kbtn.act{background:#d4a830;border-color:#d4a830;color:#fff}
@@ -199,8 +252,8 @@ button.primary:hover{background:var(--accent2);border-color:var(--accent2);color
 .knote{display:none;margin:.35rem 0 .7rem 26px;padding:.3rem .8rem;border-left:3px solid #d4a830;background:var(--hl-bg);border-radius:0 6px 6px 0;font-family:'DM Mono',monospace;font-size:13px;line-height:1.6;color:var(--text)}
 .knote.on{display:block}
 .knote:empty::before{content:attr(data-ph);color:var(--text3)}
-#bmp,#dp{position:fixed;right:12px;top:120px;width:min(340px,calc(100% - 24px));max-height:60vh;display:flex;flex-direction:column;z-index:250;background:var(--bg2);border:1px solid var(--border2);border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,.25);font-family:'DM Mono',monospace;font-size:12px;color:var(--text2);transform:translateX(125%);transition:transform .25s}
-#bmp.open,#dp.open{transform:none}
+#bmp,#dp,#vp{position:fixed;right:12px;top:120px;width:min(340px,calc(100% - 24px));max-height:60vh;display:flex;flex-direction:column;z-index:250;background:var(--bg2);border:1px solid var(--border2);border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,.25);font-family:'DM Mono',monospace;font-size:12px;color:var(--text2);transform:translateX(125%);transition:transform .25s}
+#bmp.open,#dp.open,#vp.open{transform:none}
 .bmh{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border)}
 #bm-list,#dp-list{overflow:auto;padding:6px}
 .bmi{display:flex;gap:8px;align-items:flex-start;padding:8px;border-radius:8px;cursor:pointer}
@@ -222,9 +275,16 @@ button.primary:hover{background:var(--accent2);border-color:var(--accent2);color
 #pp-heard{font-family:'Libre Baskerville',serif;font-size:15px;line-height:1.7;color:var(--text);margin-top:8px;min-height:1.7em}
 #pp-heard .ok{color:#2ea043}#pp-heard .close{color:#c98a0a}#pp-heard .bad{color:#cf222e;font-weight:700}#pp-heard .extra{color:var(--text3);text-decoration:line-through}
 @media(max-width:600px){
-  header{padding:0 1rem;gap:.6rem} .hlabel{display:none}
+  header{padding:0 .75rem;gap:.5rem} .hlabel{display:none}
+  .logo,.hsep{display:none}
+  #vsel{flex:1;min-width:0;text-overflow:ellipsis}
+  input[type=range]{width:68px;height:4px}
+  input[type=range]::-webkit-slider-thumb{width:22px;height:22px}
+  input[type=range]::-moz-range-thumb{width:22px;height:22px}
+  .rate-disp{min-width:28px}
   main{padding:1.5rem 1rem 5rem}
-  .play-bar{margin:0 -1rem 1.5rem;padding:8px 1rem}
+  .play-bar{margin:0 -1rem 1.5rem;padding:8px 1rem;gap:6px}
+  #play-info{display:none}
 }
 </style>
 </head>
@@ -240,13 +300,9 @@ button.primary:hover{background:var(--accent2);border-color:var(--accent2);color
 <header>
   <span class="logo">[ ЧИТАЛКА ]</span>
   <div class="hsep"></div>
-  <span class="hlabel">Голос</span>
+  <span class="hlabel">Голос EN</span>
   <select id="vsel"></select>
-  <span class="hlabel">Скорость</span>
-  <div class="rate-wrap">
-    <input type="range" id="rate" min="0.5" max="2" step="0.1" value="1">
-    <span class="rate-disp" id="rdsp">1×</span>
-  </div>
+  <button class="ghost" id="theme-btn" aria-label="Тема оформления"></button>
 </header>
 
 <main>
@@ -287,6 +343,8 @@ button.primary:hover{background:var(--accent2);border-color:var(--accent2);color
     <button class="ghost" id="bm-btn">🔖 Закладки (0)</button>
     <span class="msep">·</span>
     <button class="ghost" id="dict-btn">📚 Словарь (0)</button>
+    <span class="msep">·</span>
+    <button class="ghost" id="voice-btn">🔈 Озвучка</button>
   </div>
   <div class="progress-wrap"><div class="progress-fill" id="prog"></div></div>
   <div class="play-bar">
@@ -302,7 +360,7 @@ button.primary:hover{background:var(--accent2);border-color:var(--accent2);color
     </button>
     <button class="pb" id="bprev-btn" title="Предыдущая закладка  [ "><span style="font-size:10px">‹🔖</span></button>
     <button class="pb" id="bnext-btn" title="Следующая закладка  ] "><span style="font-size:10px">🔖›</span></button>
-    <div id="play-info">Нажмите ▶ чтобы начать</div>
+    <div id="vol-wrap"><span class="hlabel">Скорость</span><input type="range" id="rate" min="0.5" max="2" step="0.1" value="1" aria-label="Скорость чтения"><span class="rate-disp" id="rdsp">1×</span><span id="play-info"></span></div>
     <button class="pb" id="stop-btn" title="Stop">
       <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
     </button>
@@ -315,6 +373,44 @@ button.primary:hover{background:var(--accent2);border-color:var(--accent2);color
 <div id="bmp"><div class="bmh"><b>🔖 Закладки</b><span style="flex:1"></span><button class="ghost" id="bm-clear">Очистить все</button><button id="bm-close" title="Закрыть">✕</button></div><div id="bm-list"></div></div>
 
 <div id="dp"><div class="bmh"><b>📚 Мой словарь</b><span style="flex:1"></span><button id="dp-close" title="Закрыть">✕</button></div><div class="bmh" style="gap:14px"><button class="ghost" id="dp-txt" title="Слово — перевод и пример">⬇ TXT</button><button class="ghost" id="dp-anki" title="Файл с табуляцией для импорта в Anki">⬇ Anki</button><span style="flex:1"></span><button class="ghost" id="dp-clear">Очистить все</button></div><div id="dp-list"></div></div>
+
+<div id="vp"><div class="bmh"><b>🔈 Озвучка</b><span style="flex:1"></span><button id="vp-close" title="Закрыть">✕</button></div>
+<div id="vp-body">
+  <div class="vp-sec"><div class="vp-lbl">Что озвучивать</div>
+    <div class="vp-seg" id="vp-mode">
+      <button data-m="en">Только английский</button>
+      <button data-m="both">Английский + перевод</button>
+      <button data-m="ru">Только перевод</button>
+    </div>
+    <label class="vp-chk"><input type="checkbox" id="vp-show" checked> Показывать перевод, пока он звучит</label>
+  </div>
+  <div class="vp-sec"><div class="vp-lbl">Русский голос</div>
+    <select id="vp-ru" aria-label="Русский голос"></select>
+    <div class="vp-row"><button class="ghost" id="vp-test">▶ Прослушать</button><button class="ghost" id="vp-refresh">Обновить список</button></div>
+    <p id="vp-info"></p>
+    <p>Голоса берутся из браузера и системы. Лучше всего русский звучит в Microsoft Edge (Svetlana и Dmitry Natural); в других браузерах нужен установленный русский голос.</p>
+  </div>
+  <details><summary>Ударения и числа (для русского голоса)</summary>
+    <textarea id="st-box" spellcheck="false" aria-label="Словарь ударений"></textarea>
+    <select id="st-mode" autocomplete="off" aria-label="Способ передачи ударения">
+      <option value="hyph">Дефис перед гласной (сам-ой)</option>
+      <option value="caps">Ударная гласная заглавной (звонИт)</option>
+      <option value="acute">Знак ударения (звони́т)</option>
+      <option value="acutewj">Знак ударения без разрыва слова</option>
+      <option value="ac2">Символ ´ после гласной (звон´ит)</option>
+      <option value="mod">Символ ˊ после гласной (звонˊит)</option>
+      <option value="apos">Апостроф после гласной (звон'ит)</option>
+      <option value="plus">Плюс перед гласной (звон+ит)</option>
+    </select>
+    <div class="vp-row"><button class="ghost" id="st-test">Проверить слова</button><button class="ghost" id="st-add">Добавить омографы</button></div>
+    <input id="st-probe" type="text" value="сам+ой Софи" aria-label="Фраза для проверки ударения">
+    <div class="vp-row"><button class="ghost" id="st-compare" title="Прочитать фразу разными способами записи ударения">Сравнить способы</button><button class="ghost" id="st-raw" title="Прочитать фразу как написано. Несколько вариантов — через «;»">Как написано</button></div>
+    <p id="st-info"></p>
+    <p>«+» или «-» перед ударной гласной: звон+ит. «слово => замена». После «|» — слова-подсказки для омографов. Сокращения («т. д.», «%») и числа («5-й», «1984 году») читаются словами.</p>
+  </details>
+</div></div>
+
+<div id="ip"><button class="ghost" id="ip-file">📁 Выбрать файл…</button><input type="file" id="ip-input" accept="image/*" multiple hidden><div>или нажмите <b>Ctrl+V</b>, чтобы вставить скриншот · или перетащите файл на абзац</div></div>
 
 <div id="wp"><div id="wp-w"></div><div id="wp-tr" contenteditable="true" spellcheck="false" title="Можно исправить перевод"></div><div id="wp-note"></div><div id="wp-ctx"></div><div class="wrow"><button id="wp-btn" class="primary"></button><span style="flex:1"></span><button class="ghost" id="wp-close">закрыть</button></div></div>
 
@@ -488,6 +584,7 @@ function buildReader(raw) {
   currentRaw = raw;
   allTr = false;
   bm = new Map(); navIdx = -1;
+  imgData = new Map(); paraImgs = [];
   document.getElementById('trall-btn').textContent = '🌐 Показать все переводы';
   stopAll();
   sentences = [];
@@ -510,6 +607,8 @@ function buildReader(raw) {
   paras.forEach((para, pi) => {
     const pDiv = document.createElement('div');
     pDiv.className = 'para';
+    pDiv.dataset.pi = pi;
+    pDiv.appendChild(makeIb(pi));
 
     const sents = splitSentences(para);
     if (preTr[pi]) {
@@ -576,7 +675,10 @@ function buildReader(raw) {
       sentences.push({ para: pi, text: sentText, btn, span, words, mic, tb, trEl, kb, noteEl });
     });
 
+    const imgBox = document.createElement('div');
+    imgBox.className = 'pimgs'; imgBox.dataset.pi = pi; paraImgs[pi] = imgBox;
     document.getElementById('content').appendChild(pDiv);
+    document.getElementById('content').appendChild(imgBox);
   });
 
   const wc = paras.join(' ').split(/\s+/).filter(Boolean).length;
@@ -614,24 +716,50 @@ function buildWords(container, text) {
 // ═══════════════════════════════════════════════════════
 // TTS
 // ═══════════════════════════════════════════════════════
+let playTok = 0;       // защита от «устаревших» колбэков при быстром переключении
+const keepU = [];      // ссылки на фразы, чтобы браузер не собрал их до конца озвучки
 function playSent(i) {
   if (i < 0 || i >= sentences.length) { stopAll(); return; }
   stopAll(false);
   curIdx = i; isPlaying = true;
   hlAll(); updateProg(); updateBar(); scrollTo(i);
-
-  const utt = new SpeechSynthesisUtterance(sentences[i].text);
-  utt.lang = 'en-US';
-  utt.rate = parseFloat(rateEl.value);
-  const vi = parseInt(vsel.value, 10);
-  if (!isNaN(vi) && voices[vi]) utt.voice = voices[vi];
-
-  utt.onend   = () => { clearHL(i); if (isPlaying) playSent(i + 1); };
-  utt.onerror = ev => { if (ev.error !== 'interrupted') { isPlaying = false; updateBar(); } };
-  synth.speak(utt);
+  const tok = ++playTok;
+  const steps = [];
+  if (vMode !== 'ru') steps.push('en');
+  if (vMode !== 'en') { steps.push('ru'); prefetchTr(i); prefetchTr(i + 1); }
+  runSteps(i, steps, 0, tok);
+}
+function prefetchTr(i) {
+  const s = sentences[i];
+  if (s && !sentTr[s.text]) getTr(s.text).catch(() => {});
+}
+function runSteps(i, steps, k, tok) {
+  if (tok !== playTok) return;
+  if (k >= steps.length) { clearHL(i); if (isPlaying) playSent(i + 1); return; }
+  const s = sentences[i];
+  const nextStep = () => runSteps(i, steps, k + 1, tok);
+  if (steps[k] === 'en') {
+    const utt = new SpeechSynthesisUtterance(s.text);
+    utt.lang = 'en-US';
+    utt.rate = parseFloat(rateEl.value);
+    const vi = parseInt(vsel.value, 10);
+    if (!isNaN(vi) && voices[vi]) utt.voice = voices[vi];
+    utt.onend   = () => { if (tok === playTok) nextStep(); };
+    utt.onerror = ev => { if (tok === playTok && ev.error !== 'interrupted' && ev.error !== 'canceled') { isPlaying = false; updateBar(); } };
+    keepU.push(utt); if (keepU.length > 6) keepU.shift();
+    synth.speak(utt);
+  } else {
+    if (vShow && !s.trEl.classList.contains('on')) { s.autoTr = true; openTr(i); fillTr(i); }
+    (sentTr[s.text] ? Promise.resolve(sentTr[s.text]) : getTr(s.text).catch(() => '')).then(tr => {
+      if (tok !== playTok) return;
+      if (!tr) { nextStep(); return; }          // перевода нет (нет интернета) — идём дальше
+      RU.speak(tr, () => tok === playTok, nextStep);
+    });
+  }
 }
 
 function stopAll(reset = true) {
+  playTok++;
   synth.cancel();
   stopRec(true);
   if (reset) {
@@ -639,7 +767,7 @@ function stopAll(reset = true) {
     if (curIdx >= 0 && curIdx < sentences.length) clearHL(curIdx);
     curIdx = -1; navIdx = -1;
     updateBar(); updateProg();
-    document.getElementById('play-info').textContent = 'Нажмите ▶ чтобы начать';
+    document.getElementById('play-info').textContent = '';
   }
 }
 
@@ -652,6 +780,7 @@ function hlAll() {
   sentences.forEach((s, i) => {
     const on = i === curIdx;
     s.span.classList.toggle('on', on);
+    if (!on && s.autoTr) { s.autoTr = false; hideTr(i); }
     s.btn.classList.toggle('on', on);
     s.btn.innerHTML = on ? SPAUSE : SPLAY;
     s.btn.title     = on ? 'Pause' : 'Read this sentence';
@@ -659,12 +788,13 @@ function hlAll() {
   if (curIdx >= 0 && curIdx < sentences.length) {
     const t = sentences[curIdx].text;
     document.getElementById('play-info').textContent =
-      `${curIdx+1}/${sentences.length} — ${t.length > 55 ? t.slice(0,55)+'…' : t}`;
+      `${curIdx+1}/${sentences.length}`;
   }
 }
 function clearHL(i) {
   if (i < 0 || i >= sentences.length) return;
   sentences[i].span.classList.remove('on');
+  if (sentences[i].autoTr) { sentences[i].autoTr = false; hideTr(i); }
   sentences[i].btn.classList.remove('on');
   sentences[i].btn.innerHTML = SPLAY;
   sentences[i].btn.title     = 'Read this sentence';
@@ -1109,6 +1239,8 @@ async function saveHTML() {
   const withBm = bm.size > 0 && confirm('Включить в файл ваши закладки и заметки?\n\nОК — включить, Отмена — сохранить без них.');
 
   const clone = document.documentElement.cloneNode(true);
+  clone.removeAttribute('data-theme');
+  clone.querySelector('#play-info').textContent = '';
 
   // вернуть страницу в «чистое» состояние
   clone.querySelector('#content').innerHTML = '';
@@ -1122,6 +1254,8 @@ async function saveHTML() {
   clone.querySelector('#dp').classList.remove('open');
   clone.querySelector('#dp-list').innerHTML = '';
   clone.querySelector('#wp').classList.remove('open');
+  clone.querySelector('#ip').classList.remove('open');
+  clone.querySelector('#vp').classList.remove('open');
   const oldBm = clone.querySelector('#prebm');
   if (oldBm) oldBm.remove();
   const old = clone.querySelector('#preload');
@@ -1158,6 +1292,19 @@ async function saveHTML() {
     pre3.type = 'application/json';
     pre3.textContent = JSON.stringify(bmList()).replace(/</g, '\\u003c');
     first.parentNode.insertBefore(pre3, first);
+  }
+
+  // картинки к абзацам
+  const oldImg = clone.querySelector('#preimg');
+  if (oldImg) oldImg.remove();
+  if (imgData.size) {
+    const o = {};
+    imgData.forEach((v, k) => { if (v.length) o[k] = v; });
+    const pre4 = document.createElement('script');
+    pre4.id = 'preimg';
+    pre4.type = 'application/json';
+    pre4.textContent = JSON.stringify(o).replace(/</g, '\\u003c');
+    first.parentNode.insertBefore(pre4, first);
   }
 
   const html = '<!DOCTYPE html>\n' + clone.outerHTML;
@@ -1370,6 +1517,468 @@ document.getElementById('dp-anki').addEventListener('click', () => {
 });
 renderDict(); refreshVw();
 
+// ── тема оформления ─────────────────────────────────
+const THEMES = ['auto', 'light', 'dark'];
+const THEME_ICON = { auto: '🌓', light: '☀️', dark: '🌙' };
+const THEME_NAME = { auto: 'как в системе', light: 'светлая', dark: 'тёмная' };
+let theme = 'auto';
+try { theme = localStorage.getItem('reader-theme') || 'auto'; } catch (e) {}
+if (!THEMES.includes(theme)) theme = 'auto';
+function applyTheme(t, save) {
+  if (t === 'auto') document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.setAttribute('data-theme', t);
+  const b = document.getElementById('theme-btn');
+  b.textContent = THEME_ICON[t];
+  b.title = 'Тема: ' + THEME_NAME[t] + ' — нажмите, чтобы сменить';
+  if (save) { try { localStorage.setItem('reader-theme', t); } catch (e) {} }
+}
+document.getElementById('theme-btn').addEventListener('click', () => {
+  theme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
+  applyTheme(theme, true);
+});
+applyTheme(theme, false);
+
+// скорость действует на новую фразу — после отпускания ползунка перезапускаем текущее предложение
+function restartIfSpeaking() { if (isPlaying && synth.speaking && !synth.paused && curIdx >= 0) playSent(curIdx); }
+rateEl.addEventListener('change', restartIfSpeaking);
+
+// ── картинки к абзацам ──────────────────────────────
+let imgData = new Map();   // номер абзаца → [{src, cap}]
+let paraImgs = [];         // номер абзаца → контейнер с картинками
+const ip = document.getElementById('ip'), ipInput = document.getElementById('ip-input');
+let ipPi = -1;
+
+function makeIb(pi) {
+  const b = document.createElement('button');
+  b.className = 'ibtn'; b.textContent = '🖼'; b.title = 'Добавить картинку после этого абзаца';
+  b.addEventListener('click', ev => { ev.stopPropagation(); openIp(pi, b); });
+  return b;
+}
+function refreshIb(pi) {
+  const b = document.querySelector('.para[data-pi="' + pi + '"] .ibtn');
+  if (!b) return;
+  const n = (imgData.get(pi) || []).length;
+  b.classList.toggle('act', n > 0);
+  b.title = n ? 'Картинки к абзацу: ' + n + ' · добавить ещё' : 'Добавить картинку после этого абзаца';
+}
+function openIp(pi, btn) {
+  ipPi = pi;
+  ip.classList.add('open');
+  const r = btn.getBoundingClientRect(), w = ip.offsetWidth, h = ip.offsetHeight;
+  let y = r.bottom + 8;
+  if (y + h + 8 > window.innerHeight) y = r.top - h - 8;
+  ip.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + 'px';
+  ip.style.top = Math.max(8, y) + 'px';
+}
+function closeIp() { ip.classList.remove('open'); ipPi = -1; }
+
+function readAsDataURL(f) {
+  return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
+}
+// уменьшаем до ~1000 px по ширине, чтобы сохранённый файл не раздувался
+async function processImage(file) {
+  const url = await readAsDataURL(file);
+  if (file.type === 'image/gif' && file.size <= 1.5e6) return url;        // анимацию не трогаем
+  const img = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = url; });
+  const nw = img.naturalWidth, nh = img.naturalHeight;
+  if (!nw || !nh) return url;
+  const k = Math.min(1, 1000 / nw);
+  if (k === 1 && file.size <= 400e3 && /^image\/(png|jpeg|webp)$/.test(file.type)) return url;
+  const w = Math.round(nw * k), h = Math.round(nh * k);
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d');
+  const isPng = file.type === 'image/png';
+  if (!isPng) { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); }
+  x.drawImage(img, 0, 0, w, h);
+  if (isPng) {
+    const png = c.toDataURL('image/png');
+    if (png.length <= 700e3) return png;
+    x.globalCompositeOperation = 'destination-over'; x.fillStyle = '#fff'; x.fillRect(0, 0, w, h);
+  }
+  return c.toDataURL('image/jpeg', 0.85);
+}
+async function addImages(pi, files) {
+  files = [...files].filter(f => f.type.startsWith('image/'));
+  if (!files.length || !paraImgs[pi]) return;
+  for (const f of files) {
+    try {
+      const src = await processImage(f);
+      if (!imgData.has(pi)) imgData.set(pi, []);
+      imgData.get(pi).push({ src, cap: '' });
+    } catch (e) { console.error(e); alert('Не удалось прочитать картинку: ' + (f.name || 'из буфера')); }
+  }
+  renderImgs(pi);
+  const box = paraImgs[pi];
+  if (box && box.lastElementChild) box.lastElementChild.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+function renderImgs(pi) {
+  const box = paraImgs[pi];
+  if (!box) return;
+  box.innerHTML = '';
+  const list = imgData.get(pi) || [];
+  list.forEach((o, k) => {
+    const fig = document.createElement('figure'); fig.className = 'pimg';
+    const inner = document.createElement('div'); inner.className = 'pimg-in';
+    const im = document.createElement('img'); im.src = o.src; im.alt = o.cap || 'Иллюстрация';
+    const x = document.createElement('button'); x.className = 'pimg-x'; x.textContent = '✕'; x.title = 'Удалить картинку';
+    x.addEventListener('click', () => {
+      list.splice(k, 1);
+      if (!list.length) imgData.delete(pi);
+      renderImgs(pi);
+    });
+    inner.append(im, x);
+    const cap = document.createElement('figcaption');
+    cap.contentEditable = 'true'; cap.spellcheck = false; cap.dataset.ph = 'Подпись…'; cap.textContent = o.cap || '';
+    cap.addEventListener('input', () => { o.cap = cap.textContent.trim(); im.alt = o.cap || 'Иллюстрация'; });
+    cap.addEventListener('keydown', ev => { if (ev.key === 'Escape' || ev.key === 'Enter') { ev.preventDefault(); cap.blur(); } });
+    plainPaste(cap);
+    fig.append(inner, cap);
+    box.appendChild(fig);
+  });
+  refreshIb(pi);
+}
+
+document.getElementById('ip-file').addEventListener('click', () => ipInput.click());
+ipInput.addEventListener('change', () => { const pi = ipPi, files = [...ipInput.files]; ipInput.value = ''; closeIp(); addImages(pi, files); });
+document.addEventListener('click', ev => { if (ip.classList.contains('open') && !ip.contains(ev.target) && !ev.target.closest('.ibtn')) closeIp(); });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') closeIp(); });
+// Ctrl+V, пока открыто окошко добавления — вставить картинку из буфера
+document.addEventListener('paste', ev => {
+  if (!ip.classList.contains('open')) return;
+  const files = [...(ev.clipboardData ? ev.clipboardData.files : [])].filter(f => f.type.startsWith('image/'));
+  if (!files.length) return;
+  ev.preventDefault();
+  const pi = ipPi; closeIp(); addImages(pi, files);
+});
+// перетаскивание файла на абзац или на область его картинок
+(function () {
+  const content = document.getElementById('content');
+  const target = ev => ev.target.closest ? ev.target.closest('.para,.pimgs') : null;
+  const hasFiles = ev => ev.dataTransfer && [...ev.dataTransfer.types].includes('Files');
+  const clear = () => content.querySelectorAll('.drop').forEach(e => e.classList.remove('drop'));
+  content.addEventListener('dragover', ev => { if (!hasFiles(ev)) return; ev.preventDefault(); const t = target(ev); clear(); if (t) t.classList.add('drop'); });
+  content.addEventListener('dragleave', ev => { if (!content.contains(ev.relatedTarget)) clear(); });
+  content.addEventListener('drop', ev => {
+    if (!hasFiles(ev)) return;
+    ev.preventDefault(); clear();
+    const t = target(ev);
+    if (t) addImages(+t.dataset.pi, ev.dataTransfer.files);
+  });
+})();
+
+// ── русская озвучка: режимы, голос, ударения (перенесено из «Чтеца») ──
+let vMode = 'en';                       // 'en' — только английский, 'both' — английский + перевод, 'ru' — только перевод
+let vShow = true;                       // показывать перевод, пока он звучит
+try { const m = localStorage.getItem('reader-vmode'); if (['en','both','ru'].includes(m)) vMode = m; vShow = localStorage.getItem('reader-vshow') !== '0'; } catch (e) {}
+
+const RU = (function () {
+  var $r = function (s) { return document.querySelector(s); };
+  var ruVoices = [], keep = [];
+  var ruSel = $r('#vp-ru'), stBox = $r('#st-box'), stMode = $r('#st-mode');
+
+  /* --- голос --- */
+  function score(v) {
+    var n = v.name.toLowerCase(), s = 0;
+    if (/natural|neural|online/.test(n)) s += 6;
+    if (/svetlana|dmitry|pavel|irina|milena|yuri|katya|google/.test(n)) s += 2;
+    if (/google/.test(n) && /рус|russian/.test(n)) s += 3;
+    if (/microsoft/.test(n)) s += 2;
+    if (v.localService) s += 1;
+    return s;
+  }
+  function loadRu() {
+    var all = synth.getVoices();
+    ruVoices = all.filter(function (v) { return /^ru/i.test(v.lang) || /russian|рус/i.test(v.name); });
+    ruVoices.sort(function (a, b) { return score(b) - score(a); });
+    var prev = ''; try { prev = localStorage.getItem('reader-ruvoice') || ''; } catch (e) {}
+    if (!prev && ruSel.value !== '' && ruVoices[+ruSel.value]) prev = ruVoices[+ruSel.value].name;
+    ruSel.innerHTML = '';
+    if (!ruVoices.length) {
+      var o = document.createElement('option'); o.value = ''; o.textContent = 'Голос по умолчанию (ru-RU)'; ruSel.appendChild(o);
+      $r('#vp-info').textContent = all.length ? 'В системе не найден русский голос — установите его в настройках устройства или откройте страницу в Microsoft Edge.' : '';
+      return;
+    }
+    ruVoices.forEach(function (v, i) {
+      var o = document.createElement('option'); o.value = String(i);
+      o.textContent = v.name + (v.localService ? '' : ' ☁'); ruSel.appendChild(o);
+    });
+    var k = ruVoices.findIndex(function (v) { return v.name === prev; });
+    ruSel.value = String(k >= 0 ? k : 0);
+    $r('#vp-info').textContent = 'Русских голосов найдено: ' + ruVoices.length;
+  }
+  function pick(u) {
+    u.lang = 'ru-RU';
+    var v = ruVoices[+ruSel.value];
+    if (v) { u.voice = v; u.lang = v.lang; }
+    u.rate = parseFloat(rateEl.value);
+    return u;
+  }
+  loadRu();
+  setTimeout(loadRu, 600);
+  synth.addEventListener && synth.addEventListener('voiceschanged', loadRu);
+  ruSel.addEventListener('change', function () {
+    var v = ruVoices[+ruSel.value];
+    try { localStorage.setItem('reader-ruvoice', v ? v.name : ''); } catch (e) {}
+  });
+  $r('#vp-refresh').addEventListener('click', function () { loadRu(); setTimeout(loadRu, 500); });
+  $r('#vp-test').addEventListener('click', function () {
+    stopAll(); synth.cancel();
+    var u = pick(new SpeechSynthesisUtterance('Здравствуйте! Это пример чтения на русском языке.'));
+    keep.push(u); synth.speak(u);
+  });
+
+  /* --- подготовка русского текста --- */
+  var rules = [
+    [/https?:\/\/\S+/g, ' ссылка '],
+    [/т\.\s?д\./g, 'так далее.'], [/т\.\s?е\./g, 'то есть'], [/т\.\s?к\./g, 'так как'], [/т\.\s?п\./g, 'тому подобное.'],
+    [/и\s+др\./g, 'и другие.'], [/и\s+пр\./g, 'и прочее.'], [/напр\./g, 'например'], [/\bсм\./g, 'смотри'],
+    [/руб\./g, 'рублей'], [/(\d)\s?%/g, '$1 процентов'], [/№\s?/g, 'номер '],
+    [/(?<![а-яёА-ЯЁ])тыс\./g, 'тысяч'], [/(?<![а-яёА-ЯЁ])млн(?![а-яё])/g, 'миллионов'], [/(?<![а-яёА-ЯЁ])млрд(?![а-яё])/g, 'миллиардов'],
+    [/\s[—–]\s/g, ', '], [/[*_#`>~|]+/g, ''], [/\s+/g, ' ']
+  ];
+  var defaults = ['звон+ит', 'догов+ор', 'крас+ивее', 'катал+ог', 'кварт+ал', 'щав+ель', 'т+орты, т+ортов', 'т+уфля',
+    'з+амок, з+амка, з+амку, з+амком, з+амке, з+амки, з+амков, з+амкам, з+амками, з+амках | рыцар, король, королев, принц, башн, средневеков, крепост, дворец, старин, стен',
+    'зам+ок, замк+а, замк+у, замк+ом, замк+е, замк+и, замк+ов, замк+ам, замк+ами, замк+ах | ключ, двер, запер, закр, откр, взлом, сейф, щелк, молни, ящик, чемодан',
+    'том+у | чтобы, же, самому, назад, времени, моменту, дню, месту, часу, году, началу, концу, привести, привело, приводит, стремит, подготов, готов',
+    'с+амой | красив, умн, лучш, добр, больш, главн, важн, сильн, быстр, нов, стар',
+    'с+амому | тому, этому, дню, месту, моменту, часу, году, началу, концу'];
+  var stressList = [], stressMap = {}, stressRep = [];
+  function hyphOk(pre) { return pre.length >= 2 || /^[свк]$/i.test(pre); }
+  function stressMark(v, mode) {
+    switch (mode) {
+      case 'hyph': return '-' + v;
+      case 'caps': return v.toUpperCase();
+      case 'acute': return v + '\u0301';
+      case 'acutewj': return v + '\u0301\u2060';
+      case 'ac2': return v + '\u00b4';
+      case 'mod': return v + '\u02ca';
+      case 'apos': return v + "'";
+      default: return '+' + v;
+    }
+  }
+  function renderWord(m, i) {
+    var mode = stMode.value, c = m.charAt(i);
+    var s = (mode === 'hyph' && i === m.length - 1) ? c + '\u0301' : ((mode === 'hyph' && !hyphOk(m.slice(0, i))) ? c : stressMark(c, mode));
+    return m.slice(0, i) + s + m.slice(i + 1);
+  }
+  function addRep(line) {
+    var pr = line.split('=>'), from = pr[0].trim(), to = pr.slice(1).join('=>').trim();
+    if (!from || !to) return;
+    var esc = from.replace(/[^а-яёА-ЯЁa-zA-Z0-9 -]/g, function (c) { return '\\' + c; });
+    stressRep.push({ re: new RegExp('(?<![а-яёА-ЯЁA-Za-z])' + esc + '(?![а-яёА-ЯЁA-Za-z])', 'gi'), to: to });
+  }
+  /* Строка: формы через запятую [| слова-подсказки]. Несколько строк с одной формой = омограф. */
+  function parseStress() {
+    stressList = []; stressMap = {}; stressRep = [];
+    stBox.value.split(/\n+/).forEach(function (line) {
+      if (line.indexOf('=>') >= 0) { addRep(line); return; }
+      var parts = line.toLowerCase().split('|');
+      var ctx = (parts[1] || '').split(/[,;]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+      var first = true;
+      parts[0].split(/[,;\s]+/).forEach(function (form) {
+        var p = form.indexOf('+'), plain;
+        if (p >= 0) { plain = form.replace('+', ''); }
+        else { p = form.search(/-[аеёиоуыэюя]/); plain = p > 0 ? form.slice(0, p) + form.slice(p + 1) : form; }
+        if (p <= 0 && form.indexOf('+') < 0) return;
+        if (p < 0 || p >= plain.length) return;
+        if (!/^[а-яё-]+$/.test(plain)) return;
+        (stressMap[plain] = stressMap[plain] || []).push({ i: p, ctx: ctx, lit: (form.indexOf('+') < 0 && p < plain.length - 1) ? form : null });
+        if (first) { stressList.push({ plain: plain, i: p, lit: (form.indexOf('+') < 0 && p < plain.length - 1) ? form : null }); first = false; }
+      });
+    });
+  }
+  function applyStress(t) {
+    stressRep.forEach(function (r) { t = t.replace(r.re, function (m) { return /^[А-ЯЁA-Z]/.test(m) ? r.to.charAt(0).toUpperCase() + r.to.slice(1) : r.to; }); });
+    var words = t.toLowerCase().match(/[а-яё-]+/g) || [];
+    Object.keys(stressMap).forEach(function (plain) {
+      var vars = stressMap[plain];
+      var re = new RegExp('(?<![а-яёА-ЯЁ])' + plain + '(?![а-яёА-ЯЁ])', 'gi');
+      t = t.replace(re, function (m) {
+        var best = null, top = 0, tie = false, def = null;
+        vars.forEach(function (v) {
+          if (!v.ctx.length) { if (!def) def = v; return; }
+          var sc = v.ctx.filter(function (s) { return words.some(function (w) { return w !== plain && w.indexOf(s) === 0; }); }).length;
+          if (sc > top) { top = sc; best = v; tie = false; } else if (sc && sc === top) tie = true;
+        });
+        var pk = best && !tie ? best : def;
+        return pk ? (pk.lit ? (/^[А-ЯЁ]/.test(m) ? pk.lit.charAt(0).toUpperCase() + pk.lit.slice(1) : pk.lit) : renderWord(m, pk.i)) : m;
+      });
+    });
+    return t;
+  }
+  function inlineStress(t) {
+    var mode = stMode.value;
+    return t.replace(/(?<![0-9A-Za-z])\+([аеёиоуыэюя])/gi, function (m, v, off, s) {
+      if (mode === 'hyph' && !/[а-яё]/i.test(s.charAt(off + 2) || '')) return v + '\u0301';
+      if (mode === 'hyph' && !hyphOk((s.slice(0, off).match(/[а-яё]*$/i) || [''])[0])) return v;
+      return mode === 'plus' ? m : stressMark(v, mode);
+    });
+  }
+  /* числительные: «5-й», «1984 году», «XIX век» */
+  var U = [0, ['перв', 'y'], ['втор', 'o'], ['трет', 'i'], ['четвёрт', 'y'], ['пят', 'y'], ['шест', 'o'], ['седьм', 'o'], ['восьм', 'o'], ['девят', 'y']],
+    T1 = ['десят', 'одиннадцат', 'двенадцат', 'тринадцат', 'четырнадцат', 'пятнадцат', 'шестнадцат', 'семнадцат', 'восемнадцат', 'девятнадцат'],
+    TT = ['', '', 'двадцат', 'тридцат', 'сороков', 'пятидесят', 'шестидесят', 'семидесят', 'восьмидесят', 'девяност'],
+    TC = ['', '', 'двадцать', 'тридцать', 'сорок', 'пятьдесят', 'шестьдесят', 'семьдесят', 'восемьдесят', 'девяносто'],
+    HC = ['', 'сто', 'двести', 'триста', 'четыреста', 'пятьсот', 'шестьсот', 'семьсот', 'восемьсот', 'девятьсот'],
+    HO = ['', 'сот', 'двухсот', 'трёхсот', 'четырёхсот', 'пятисот', 'шестисот', 'семисот', 'восьмисот', 'девятисот'],
+    PG = ['', '', 'двух', 'трёх', 'четырёх', 'пяти', 'шести', 'семи', 'восьми', 'девяти'],
+    CU = ['', 'одна', 'две', 'три', 'четыре', 'пять', 'шесть', 'семь', 'восемь', 'девять'],
+    EY = ['ый', 'ого', 'ому', 'ом', 'ым', 'ая', 'ую', 'ое', 'ые', 'ых', 'ыми'], EI = ['ий', 'ьего', 'ьему', 'ьем', 'ьим', 'ья', 'ью', 'ье', 'ьи', 'ьих', 'ьими'], CODES = 'ngdpifaoqhm';
+  function ow(stem, type, code) { var k = CODES.indexOf(code), e = (type === 'i' ? EI : EY)[k]; if (type === 'o' && k === 0) e = 'ой'; return stem + e; }
+  function ordinal(n, code) {
+    if (n < 1 || n > 9999) return null;
+    var th = Math.floor(n / 1000), r = n % 1000, h = Math.floor(r / 100), d = r % 100, te = Math.floor(d / 10), u = d % 10, w = [], s;
+    if (!r) return ow(PG[th] + 'тысячн', 'y', code);
+    if (th) w.push(th === 1 ? 'тысяча' : th < 5 ? CU[th] + ' тысячи' : CU[th] + ' тысяч');
+    if (!d) s = [HO[h], 'y'];
+    else {
+      if (h) w.push(HC[h]);
+      if (d < 10) s = U[d]; else if (d < 20) s = [T1[d - 10], 'y']; else if (!u) s = [TT[te], te === 4 ? 'o' : 'y']; else { w.push(TC[te]); s = U[u]; }
+    }
+    w.push(ow(s[0], s[1], code));
+    return w.join(' ');
+  }
+  function numerals(t) {
+    var sfx = { 'й': 'n', 'го': 'g', 'му': 'd', 'м': 'p', 'я': 'f', 'ю': 'a', 'е': 'o', 'х': 'h', 'ми': 'm' };
+    t = t.replace(/(\d{1,4})-(й|го|му|м|я|ю|е|х|ми)(?![а-яё])/g, function (m, n, s) {
+      n = +n; var c = sfx[s]; if (s === 'е' && n >= 1000 && n % 10 === 0) c = 'q';
+      return ordinal(n, c) || m;
+    });
+    var yr = { 'год': 'n', 'года': 'g', 'году': 'p', 'годом': 'i', 'годе': 'p', 'г.': 'n' };
+    t = t.replace(/(\d{3,4})\s?(годом|годе|году|года|год|г\.)(?![а-яё])/g, function (m, n, w, off) {
+      var pw = ((t.slice(0, off).match(/([а-яё]+)\s*$/i) || [])[1] || '').toLowerCase(), c = yr[w];
+      if (w === 'году' && (pw === 'к' || pw === 'по')) c = 'd';
+      if (w === 'г.') c = /^(в|во|на|при|о|об)$/.test(pw) ? 'p' : /^(с|со|до|от|из|после|около|для|без|у)$/.test(pw) ? 'g' : pw === 'к' ? 'd' : 'n';
+      var o = ordinal(+n, c);
+      return o ? o + ' ' + ({ n: 'год', g: 'года', d: 'году', p: 'году', i: 'годом' })[c] : m;
+    });
+    var rv = { I: 1, V: 5, X: 10, L: 50, C: 100 };
+    t = t.replace(/(?<![A-Za-zА-Яа-яЁё])([IVXLC]{1,6})\s(век|века|веку|веком|веке)(?![а-яё])/g, function (m, r, w) {
+      var n = 0, i, a, b;
+      for (i = 0; i < r.length; i++) { a = rv[r[i]]; b = rv[r[i + 1]] || 0; n += a < b ? -a : a; }
+      var c = { 'век': 'n', 'века': 'g', 'веку': 'd', 'веком': 'i', 'веке': 'p' }[w];
+      return (ordinal(n, c) || r) + ' ' + w;
+    });
+    return t;
+  }
+  function normalize(t) { t = numerals(t); rules.forEach(function (r) { t = t.replace(r[0], r[1]); }); return inlineStress(applyStress(t.trim())); }
+  function pieces(s) {
+    var n = normalize(s);
+    if (n.length <= 220) return [n];
+    var parts = n.split(/(?<=[,;:])\s+/), out = [], cur = '';
+    parts.forEach(function (p) { if ((cur + ' ' + p).length > 200 && cur) { out.push(cur); cur = p; } else cur = cur ? cur + ' ' + p : p; });
+    if (cur) out.push(cur);
+    return out;
+  }
+
+  /* --- озвучка русского текста для плеера --- */
+  function speak(text, alive, done) {
+    var list = pieces(text), k = 0;
+    (function step() {
+      if (!alive()) return;
+      if (k >= list.length) { done(); return; }
+      var u = pick(new SpeechSynthesisUtterance(list[k++]));
+      u.onend = step;
+      u.onerror = function (ev) { if (alive() && ev.error !== 'interrupted' && ev.error !== 'canceled') { isPlaying = false; updateBar(); } };
+      keep.push(u); if (keep.length > 6) keep.shift();
+      synth.speak(u);
+    })();
+  }
+
+  /* --- настройки ударений --- */
+  (function () {
+    var v = null, m = null;
+    try { v = localStorage.getItem('reader-stress'); m = localStorage.getItem('reader-stressmode'); } catch (e) {}
+    stBox.value = v !== null ? v : defaults.join('\n');
+    stMode.value = m || 'hyph';
+    parseStress();
+  })();
+  function saveStress() { try { localStorage.setItem('reader-stress', stBox.value); localStorage.setItem('reader-stressmode', stMode.value); } catch (e) {} }
+  stBox.addEventListener('input', function () { parseStress(); saveStress(); });
+  stMode.addEventListener('change', saveStress);
+  var homographs = [
+    '+атлас, +атласа, +атласу, +атласом, +атласе | карт, мир, географ, страниц, анатом, школьн',
+    'атл+ас, атл+аса, атл+асу, атл+асом, атл+асе | ткан, платье, шёлк, шелк, блест, подклад',
+    'м+ука, м+уки, м+уку, м+укой, м+уке | боль, страдан, адск, невыносим, пытк, душев, терпе',
+    'мук+а, мук+и, мук+у, мук+ой, мук+е | пшеничн, ржан, тест, пирог, хлеб, блин, пекл, выпеч, сахар, яйц, килограмм, стакан, замес',
+    'хл+опок, хл+опка, хл+опку, хл+опком, хл+опке | ткан, футболк, рубашк, одежд, нитк, волокн, джинс, махров',
+    'хлоп+ок, хлопк+а, хлопк+у, хлопк+ом, хлопк+е | громк, звук, выстрел, раздал, взрыв, ладон, двер',
+    'пр+опасть, пр+опасти, пр+опастью | бездн, скал, гор, обрыв, глубок, ущель',
+    'п+олки, п+олок, п+олками, п+олках | книг, посуд, магазин, шкаф, стен, кухн, товар, продукт',
+    'полк+и, полк+ов, полк+ам, полк+ами, полк+ах | солдат, офицер, арми, баталь, командир, казач, гвард, дивиз, войск, пехот',
+    'пл+ачу | слёз, слез, ребёнок, ребенок, горьк, рыда',
+    'плач+у | деньг, рубл, налог, счёт, счет, кредит, зарплат, долг, наличн, штраф, аренд',
+    'пар+ит, пар+ят | птиц, орёл, орел, неб, ястреб, высоко, ввысь',
+    'п+арит, п+арят | бан, парил, веник, ног, овощ, духот, жар, гроз',
+    'д+ома | сид, остал, оста, находи, ждёт, ждет, никого',
+    'дом+а | постро, стро, высок, многоэтаж, улиц, район, город, деревн, старинн, каменн'
+  ];
+  $r('#st-add').addEventListener('click', function () {
+    var have = stBox.value;
+    var add = homographs.filter(function (l) { return have.indexOf(l.split(',')[0]) < 0; });
+    if (add.length) stBox.value = (have.trim() ? have.replace(/\s+$/, '') + '\n' : '') + add.join('\n');
+    parseStress(); saveStress();
+  });
+  function probeSpeak(list) {
+    stopAll(); synth.cancel();
+    list.forEach(function (txt) { var u = pick(new SpeechSynthesisUtterance(txt)); keep.push(u); if (keep.length > 40) keep.shift(); synth.speak(u); });
+  }
+  $r('#st-test').addEventListener('click', function () {
+    parseStress();
+    if (!stressList.length) return;
+    probeSpeak([stressList.map(function (r) { return r.lit || renderWord(r.plain, r.i); }).join(', ')]);
+  });
+  $r('#st-compare').addEventListener('click', function () {
+    var raw = $r('#st-probe').value.trim();
+    if (!raw) return;
+    function mk(m) { return raw.replace(/(?<![0-9A-Za-z])\+([аеёиоуыэюя])/gi, function (x, v) { return m === 'none' ? v : (m === 'plus' ? x : stressMark(v, m)); }); }
+    var items = [['Без знака', mk('none')], ['Заглавная гласная', mk('caps')], ['Знак ударения', mk('acute')], ['Знак без разрыва слова', mk('acutewj')], ['Символ акут', mk('ac2')], ['Модификатор', mk('mod')], ['Апостроф', mk('apos')], ['Дефис', mk('hyph')], ['Плюс', mk('plus')]];
+    var list = []; items.forEach(function (it) { list.push(it[0]); list.push(it[1]); });
+    $r('#st-info').textContent = 'Читаю по очереди: ' + items.map(function (it, i) { return (i + 1) + ') ' + it[0] + ': ' + it[1]; }).join('; ');
+    probeSpeak(list);
+  });
+  $r('#st-raw').addEventListener('click', function () {
+    var raw = $r('#st-probe').value.trim();
+    if (!raw) return;
+    var vs = raw.split(';').map(function (x) { return x.trim(); }).filter(Boolean);
+    if (vs.length < 2) { $r('#st-info').textContent = ''; probeSpeak([raw]); return; }
+    var list = []; vs.forEach(function (v, i) { list.push('Вариант ' + (i + 1)); list.push(v); });
+    $r('#st-info').textContent = 'Читаю по очереди: ' + vs.map(function (v, i) { return (i + 1) + ') ' + v; }).join('; ');
+    probeSpeak(list);
+  });
+
+  return { speak: speak, normalize: normalize };
+})();
+
+// ── панель «Озвучка» ────────────────────────────────
+(function () {
+  const vp = document.getElementById('vp'), btn = document.getElementById('voice-btn');
+  const NAMES = { en: 'английский', both: 'английский + перевод', ru: 'только перевод' };
+  function paint() {
+    btn.textContent = '🔈 Озвучка: ' + NAMES[vMode];
+    vp.querySelectorAll('#vp-mode button').forEach(b => b.classList.toggle('primary', b.dataset.m === vMode));
+    document.getElementById('vp-show').checked = vShow;
+  }
+  vp.querySelectorAll('#vp-mode button').forEach(b => b.addEventListener('click', () => {
+    vMode = b.dataset.m;
+    try { localStorage.setItem('reader-vmode', vMode); } catch (e) {}
+    paint();
+    restartIfSpeaking();
+  }));
+  document.getElementById('vp-show').addEventListener('change', ev => {
+    vShow = ev.target.checked;
+    try { localStorage.setItem('reader-vshow', vShow ? '1' : '0'); } catch (e) {}
+  });
+  btn.addEventListener('click', () => {
+    document.getElementById('bmp').classList.remove('open');
+    document.getElementById('dp').classList.remove('open');
+    vp.classList.toggle('open');
+  });
+  document.getElementById('vp-close').addEventListener('click', () => vp.classList.remove('open'));
+  ['dict-btn', 'bm-btn'].forEach(id => document.getElementById(id).addEventListener('click', () => vp.classList.remove('open')));
+  paint();
+})();
+
 // ── автозапуск, если в файл вшит текст ──────────────
 (function () {
   const pre = document.getElementById('preload');
@@ -1383,6 +1992,8 @@ renderDict(); refreshVw();
     // сохранённые (в т.ч. исправленные вручную) переводы важнее исходных
     const pt = document.getElementById('pretr');
     if (pt) { try { Object.assign(sentTr, JSON.parse(pt.textContent)); } catch (e) { console.error('pretr error:', e); } }
+    const pim = document.getElementById('preimg');
+    if (pim) { try { const o = JSON.parse(pim.textContent); Object.keys(o).forEach(k => imgData.set(+k, o[k])); imgData.forEach((_, k) => renderImgs(k)); } catch (e) { console.error('preimg error:', e); } }
     const pb = document.getElementById('prebm');
     if (pb) { try { bmLoadList(JSON.parse(pb.textContent)); bmSave(); renderBm(); } catch (e) { console.error('prebm error:', e); } }
   } catch (e) { console.error('preload error:', e); }
