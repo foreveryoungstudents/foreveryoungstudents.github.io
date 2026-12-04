@@ -1340,17 +1340,36 @@
     const dlg = document.getElementById('installDialog');
     if (!section || !btn || !dlg) return;
 
-    const standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
-      || window.navigator.standalone === true;
-    if (standalone) { section.hidden = true; return; }   // уже открыто как приложение
-
-    let deferred = null;
-    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; });
-    window.addEventListener('appinstalled', function () { section.hidden = true; });
+    const KEY = 'fysInstalled';
+    function remember() { try { localStorage.setItem(KEY, '1'); } catch (e) {} }
+    function remembered() { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
 
     const ua = navigator.userAgent || '';
     const isIOS = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     const isAndroid = /android/i.test(ua);
+
+    const standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
+      || window.navigator.standalone === true;
+    // Уже открыто как приложение — запоминаем это в браузере и прячем кнопку.
+    if (standalone) { remember(); section.hidden = true; return; }
+    // Раньше уже устанавливали (или открывали как приложение) в этом браузере.
+    if (remembered()) { section.hidden = true; return; }
+
+    let deferred = null;
+    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; });
+    window.addEventListener('appinstalled', function () { remember(); section.hidden = true; });
+
+    // Chrome/Edge: спрашиваем у браузера, установлено ли приложение (нужно related_applications в манифесте).
+    if (navigator.getInstalledRelatedApps) {
+      navigator.getInstalledRelatedApps().then(function (apps) {
+        if (apps && apps.length) { remember(); section.hidden = true; }
+      }).catch(function () {});
+    }
+    // Компьютер, Chrome/Edge: если приложение уже установлено, браузер не предлагает установку
+    // (событие beforeinstallprompt не приходит) — тогда кнопка не нужна.
+    if (!isIOS && !isAndroid && 'onbeforeinstallprompt' in window) {
+      setTimeout(function () { if (!deferred) section.hidden = true; }, 4000);
+    }
 
     function showHelp() {
       document.getElementById('installIOS').hidden = !isIOS;
