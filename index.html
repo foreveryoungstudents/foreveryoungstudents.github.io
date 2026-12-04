@@ -1348,8 +1348,25 @@
     const isIOS = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     const isAndroid = /android/i.test(ua);
 
-    const standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
-      || window.navigator.standalone === true;
+    // Открыто «как приложение», если это не обычная вкладка браузера: любой режим окна
+    // (standalone, minimal-ui, fullscreen, window-controls-overlay), iPhone с главного экрана,
+    // Android-обёртка (TWA) или ярлык-окно.
+    function inApp() {
+      if (window.navigator.standalone === true) return true;
+      if (/^android-app:\/\//.test(document.referrer || '')) return true;
+      if (!window.matchMedia) return false;
+      const modes = ['standalone', 'minimal-ui', 'fullscreen', 'window-controls-overlay'];
+      for (let i = 0; i < modes.length; i++) {
+        if (window.matchMedia('(display-mode: ' + modes[i] + ')').matches) return true;
+      }
+      return false;
+    }
+    const standalone = inApp();
+    // Если режим окна изменился уже после загрузки (установили и запустили) — прячем кнопку.
+    ['standalone', 'minimal-ui', 'window-controls-overlay'].forEach(function (m) {
+      const q = window.matchMedia && window.matchMedia('(display-mode: ' + m + ')');
+      if (q && q.addEventListener) q.addEventListener('change', function (e) { if (e.matches) { remember(); section.hidden = true; } });
+    });
     // Уже открыто как приложение — запоминаем это в браузере и прячем кнопку.
     if (standalone) { remember(); section.hidden = true; return; }
     // Раньше уже устанавливали (или открывали как приложение) в этом браузере.
