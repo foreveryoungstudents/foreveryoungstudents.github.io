@@ -255,6 +255,7 @@
 
     details.lesson { border-top: 1px solid var(--line); }
     details.lesson:first-child { border-top: 0; }
+    .item + details.lesson, details.lesson + .item { border-top: 1px solid var(--line); }
     details.lesson > summary {
       display: flex;
       align-items: center;
@@ -557,6 +558,9 @@
     .ctl-box { position: absolute; top: 6px; right: 44px; gap: 6px; z-index: 3; }
     .ctl-box.in-link { top: 50%; right: 6px; transform: translateY(-50%); }
     body.editing .lesson-link .mini-arrow { display: none; }
+    body.editing .lesson-link { padding-right: 112px; }
+    .ctl-box { display: none; }
+    body.editing .ctl-box { display: inline-flex; }
     .addbar { margin: 0 0 8px; }
     body.editing { padding-bottom: 80px; }
     @media print { .ec, .ec-tb { display: none !important; } }
@@ -1129,14 +1133,37 @@
     if (tn) tn.nodeValue = ' ' + t.trim() + ' ';
     else a.insertBefore(document.createTextNode(' ' + t.trim() + ' '), $('.mini-arrow', a));
   }
+  function moveEl(el, dir, sel) {
+    var sibs = kids(el.parentNode, sel), i = sibs.indexOf(el), j = i + dir;
+    if (i < 0 || j < 0 || j >= sibs.length) return;
+    if (dir < 0) el.parentNode.insertBefore(el, sibs[j]);
+    else el.parentNode.insertBefore(el, sibs[j].nextSibling);
+    el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+  /* Блок (приложение или занятие): ↑↓ двигают внутри списка, а на краю списка
+     блок переходит в соседний раздел той же категории (Приложения ⇄ Занятия). */
+  function moveBlock(b, dir) {
+    var SEL = '.item,details.lesson', list = b.parentNode, sibs = kids(list, SEL), i = sibs.indexOf(b), j = i + dir;
+    if (j >= 0 && j < sibs.length) { moveEl(b, dir, SEL); return; }
+    var topic = b.closest('.topic'), lists = $$('.subsection > .list', topic), k = lists.indexOf(list) + dir;
+    if (k < 0 || k >= lists.length) return;
+    var tb = kids(lists[k], SEL);
+    if (dir > 0) lists[k].insertBefore(b, tb.length ? tb[0] : null);
+    else lists[k].insertBefore(b, tb.length ? tb[tb.length - 1].nextSibling : null);
+    b.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
   function decBlock(b) {
     var c = box('ctl-box'), a = kids(b, 'a.link')[0];
+    c.appendChild(btn('↑', function () { moveBlock(b, -1); }, 'Поднять выше (на краю списка — в предыдущий раздел)'));
+    c.appendChild(btn('↓', function () { moveBlock(b, 1); }, 'Опустить ниже (на краю списка — в следующий раздел)'));
     if (a) c.appendChild(btn('✎ ссылка', function () { var u = prompt('Ссылка (URL):', a.getAttribute('href') || ''); if (u !== null && u.trim()) a.setAttribute('href', u.trim()); }));
     c.appendChild(btn('− удалить', function () { b.remove(); }));
     b.appendChild(c);
   }
   function decLink(a) {
     var c = box('ctl-box in-link');
+    c.appendChild(btn('↑', function () { moveEl(a, -1, '.lesson-link'); }, 'Поднять выше'));
+    c.appendChild(btn('↓', function () { moveEl(a, 1, '.lesson-link'); }, 'Опустить ниже'));
     c.appendChild(btn('✎', function () { editLink(a); }, 'Изменить название и ссылку'));
     c.appendChild(btn('−', function () { var l = a.closest('details.lesson'); a.remove(); if (l) recount(l); }, 'Удалить материал'));
     a.appendChild(c);
