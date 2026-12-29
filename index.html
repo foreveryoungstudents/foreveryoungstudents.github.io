@@ -1,86 +1,52 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en" translate="no" class="notranslate">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
 <title>Forever Young Students</title>
-<link rel="icon" href="favicon.ico" sizes="48x48">
-<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14213D">
 <link rel="manifest" href="manifest.webmanifest">
-<link href="https://fonts.googleapis.com/css2?family=Inter&family=Manrope:wght@500;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:dark;--bg:#090d18;--gold:#b5975a;--cream:#e6dfcd;--serif:"Playfair Display",Georgia,serif}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:var(--bg);border-top:6px solid var(--gold);color:var(--cream);font-family:Inter,system-ui,sans-serif}
-header{display:flex;align-items:center;justify-content:center;gap:clamp(10px,2vw,18px);width:100%;max-width:900px;margin:0 auto;padding:16px 16px;border-bottom:1px solid var(--gold)}
-header img{width:clamp(54px,8vw,82px);aspect-ratio:1;border-radius:18%;flex:none}
-header h1{margin:0 0 5px;font:600 clamp(18px,3vw,30px)/1.15 var(--serif)}
-header p{margin:0;color:var(--gold);font-size:clamp(8px,1.3vw,12px);letter-spacing:.16em}
-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(100% - 32px,520px);margin:28px auto 36px;text-align:center}
-a{padding:10px 12px;border:1px solid var(--gold);border-radius:12px;color:inherit;text-decoration:none}
-a:hover{background:#121829}
-a.mf{background:#151b23;border-color:#2d343e;border-radius:14px}
-a.mf:hover{background:#202832;border-color:#b5975a}
-a.mf b{color:#c9835f;font:600 19px/1.3 var(--serif)}
-a:focus-visible{outline:2px solid var(--cream);outline-offset:3px}
-b{display:block;font:600 19px/1.3 var(--serif)}
-span{color:var(--gold);font-size:12px;letter-spacing:.08em}
-
-/* New Year greeting */
-.greeting-wrap{width:min(100% - 32px,900px);margin:clamp(22px,5vw,48px) auto 30px}
-.greeting{position:relative;overflow:hidden;padding:clamp(24px,5vw,48px);border:1px solid rgba(181,151,90,.55);border-radius:24px;background:radial-gradient(ellipse at 50% 0%,rgba(181,151,90,.13),transparent 58%),linear-gradient(145deg,#151b29,#101624 68%,#171923);box-shadow:0 18px 55px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.035)}
-.greeting:before,.greeting:after{content:"✧";position:absolute;color:rgba(181,151,90,.42);font-size:clamp(42px,8vw,76px);line-height:1;pointer-events:none}
-.greeting:before{top:12px;right:22px}
-.greeting:after{bottom:12px;left:22px;font-size:clamp(25px,5vw,42px)}
-.greeting-kicker{text-align:center;color:#c5a96f;font-size:11px;letter-spacing:.28em;text-transform:uppercase;margin-bottom:12px}
-.greeting h2{margin:0 0 24px;text-align:center;color:#f0e5ca;font:600 clamp(27px,5vw,42px)/1.2 var(--serif);letter-spacing:.01em}
-.greeting-rule{width:74px;height:1px;margin:0 auto 25px;background:linear-gradient(90deg,transparent,#b5975a,transparent)}
-.greeting p{max-width:740px;margin:0 auto 15px;color:#e2dfd7;font:400 clamp(14px,2vw,16px)/1.8 Inter,system-ui,sans-serif;letter-spacing:0}
-.greeting .closing-wish{margin-top:22px;text-align:center;color:#ead8ae;font:600 clamp(15px,2.2vw,18px)/1.7 var(--serif)}
-.greeting-sign{margin:20px 0 0!important;text-align:right;color:#c6a96d!important;font:italic 16px/1.5 var(--serif)!important}
-.greeting-sparkle{text-align:center;margin:20px 0 0;color:#b5975a;font-size:17px;letter-spacing:.55em}
-@media(max-width:520px){header{padding:12px 12px;gap:10px}header img{width:54px}header h1{font-size:clamp(17px,5vw,23px)}header p{font-size:8px;letter-spacing:.12em}.greeting-wrap{width:min(100% - 22px,900px)}.greeting{padding:24px 19px;border-radius:18px}.greeting p{font-size:14px;line-height:1.72}.greeting:before{right:12px;top:10px}.greeting:after{left:12px;bottom:8px}nav{width:calc(100% - 22px);gap:8px;margin:22px auto 30px}nav a{padding:10px 6px}nav a b{font-size:16px}nav a span{font-size:10px}nav a.mf b{font-size:16px}}
-
-</style>
+<link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/brand.css">
+<link rel="stylesheet" href="css/shell.css">
+<link rel="stylesheet" href="css/vocab.css">
+<link rel="stylesheet" href="css/modules.css">
+<link rel="stylesheet" href="css/builder.css">
 </head>
 <body>
-<header>
-  <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgNTMgMzkzIDM5MyIgd2lkdGg9IjgwMCIgaGVpZ2h0PSI4MDAiPgogIDxyZWN0IHg9IjAiIHk9IjUzIiB3aWR0aD0iMzkzIiBoZWlnaHQ9IjM5MyIgZmlsbD0iIzBBMEUxOCIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0I4OTc1QSIgc3Ryb2tlLXdpZHRoPSI5IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogICAgPCEtLSDQqNCw0L/QvtGH0LrQsCDQstGL0L/Rg9GB0LrQvdC40LrQsCAtLT4KICAgIDxwYXRoIGQ9Ik0xMDcgMTQ1IEwxOTggMTA0IEwyODcgMTQ1IEwyNTMgMTYwIEwyNTIgMTg5IEMyMzcgMTY5IDIxOSAxNTkgMTk4IDE1OSBDMTc2IDE1OSAxNTggMTcwIDE0MyAxOTAgTDE0MiAxNjEgWiIvPgogICAgPCEtLSDQmtC40YHRgtC+0YfQutCwIC0tPgogICAgPHBhdGggZD0iTTI3MiAxNTMgVjE4MiIvPgogICAgPHJlY3QgeD0iMjY0IiB5PSIxODIiIHdpZHRoPSIxNiIgaGVpZ2h0PSIzMiIgcng9IjciLz4KICAgIDwhLS0g0JPQvtC70L7QstCwIC0tPgogICAgPGNpcmNsZSBjeD0iMTk4IiBjeT0iMjEyIiByPSIzOCIvPgogICAgPCEtLSDQoNGD0LrQuC3Qs9Cw0LvQvtGH0LrQsCAtLT4KICAgIDxwYXRoIGQ9Ik02MSAyMDkgQzEwNSAxOTUgMTM1IDIyNCAxNjUgMjUxIEMxODIgMjY3IDE5MyAyNzUgMjAwIDI3NCBDMjA3IDI3MyAyMTUgMjYxIDIzMiAyNDggQzI2MCAyMjkgMjkyIDIxNiAzMzEgMjExIEMyOTIgMjI1IDI2MCAyNDkgMjM3IDI4MiBMMjA0IDMyNSBRMTk5IDMzMiAxOTQgMzI1IEMxNTYgMjc1IDExNSAyMTcgNjEgMjA5IFoiLz4KICAgIDwhLS0g0JHQtdGB0LrQvtC90LXRh9C90L7RgdGC0YwgLS0+CiAgICA8cGF0aCBkPSJNMTk5IDM1MiBDMTY3IDMyMSAxMzcgMjg3IDEwMCAyODcgQzY4IDI4NyA0NiAzMDkgNDYgMzQwIEM0NiAzNzIgNjggMzk1IDEwMCAzOTUgQzEzOSAzOTUgMTY3IDM4MyAxOTkgMzUyIEMyMzAgMzIxIDI1OSAyODcgMjk1IDI4NyBDMzI2IDI4NyAzNDcgMzA5IDM0NyAzMzkgQzM0NyAzNzIgMzI0IDM5NSAyOTMgMzk1IEMyNTYgMzk1IDIzMCAzODIgMTk5IDM1MiBaIi8+CiAgPC9nPgo8L3N2Zz4K" alt="Логотип Forever Young Students">
-  <div>
-    <h1>Forever Young Students</h1>
-    <p>LEARN · THINK · DISCOVER · CREATE</p>
-  </div>
-</header>
-<main>
-
-  <section class="greeting-wrap" aria-labelledby="new-year-title">
-    <article class="greeting">
-      <div class="greeting-kicker">С теплом и восхищением</div>
-      <h2 id="new-year-title">С наступающим Новым годом,<br> мои Дорогие!</h2>
-      <div class="greeting-rule"></div>
-
-      <p>Есть люди, которые с годами не перестают молодеть душой. Не потому, что не замечают перемен, трудностей или противоречий жизни, а потому, что умеют видеть мир таким, какой он есть, — со всеми его сложностями, неожиданностями, радостями и открытиями.</p>
-
-      <p>Вы умеете сохранять удивительное качество — интерес к жизни. Продолжаете узнавать новое, задавать вопросы, открывать для себя незнакомое, с любопытством встречать перемены и с доброжелательностью относиться к людям. Вот что вас объединяет! И, поверьте, это дорогого стоит!</p>
-
-      <p>При этом ваш оптимизм не наивен, а мудр: он родился из понимания жизни, из опыта, из умения отличать главное от второстепенного и не позволять обстоятельствам лишать себя радости.</p>
-
-      <p>Пусть наступающий год подарит вам ещё много поводов удивляться, учиться, смеяться, встречаться с интересными людьми и находить удовольствие в самых простых вещах.</p>
-
-      <p>Пусть любознательность не знает возраста, ясность мысли помогает видеть возможности, душевная молодость остаётся вашим неизменным спутником, а жизнь продолжает радовать новыми красками!</p>
-
-      <p class="closing-wish">Здоровья, вдохновения, внутренней свободы,<br>добрых встреч и нескончаемого интереса<br>к этому удивительному миру!</p>
-
-      <div class="greeting-sparkle" aria-hidden="true">✦ &nbsp; ✧ &nbsp; ✦</div>
-      <p class="greeting-sign">С Новым годом!<br>Остаюсь ваша Е.Д.</p>
-    </article>
-  </section>
-  <nav>
-    <a class="mf" href="https://foreveryoungstudents.github.io/Attention-Trainer/"><b>Mind Fitness</b><span>Тренажёр внимания</span></a>
-    <a href="https://foreveryoungstudents.github.io/eng"><b>Английский</b><span>Приложение</span></a>
-  </nav>
-</main>
+<header class="top"><a class="logo" href="#home"><img src="assets/icons/logo.svg" width="52" height="52" alt="" style="border-radius:8px"><span><b>Forever Young Students</b><small>LEARN · THINK · DISCOVER · CREATE</small></span></a>
+<nav id="nv"></nav><select class="tg" id="ac" aria-label="Voice / accent"></select><button class="tg" id="ln">RU</button><button class="tg" id="th" aria-label="Theme">Auto</button></header>
+<div id="net" hidden>Offline · everything works</div>
+<div class="bar"><nav id="sn" aria-label="Sections" hidden></nav></div>
+<main id="m"></main>
+<!-- classic scripts (no modules, no fetch): works from file:// and from a server -->
+<script src="data/level-1.js"></script>
+<script src="data/basic.js"></script>
+<script src="data/ipa.js"></script>
+<script src="data/general-vocab.js"></script>
+<script src="data/grammar.js"></script>
+<script src="data/phonetics.js"></script>
+<script src="data/phrasal.js"></script>
+<script src="data/dialogues.js"></script>
+<script src="data/monologues.js"></script>
+<script src="data/topic-icons.js"></script>
+<script src="data/aliases.js"></script>
+<script src="data/builder.js"></script>
+<script src="data/prof-vocab.js"></script>
+<script src="data/text-vocab.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ipa.js"></script>
+<script src="js/report.js"></script>
+<script src="js/vocab-html.js"></script>
+<script src="js/vocab-app.js"></script>
+<script src="js/modules.js"></script>
+<script src="js/extras.js"></script><script src="js/builder.js"></script><script src="js/grammar-edit.js"></script><script src="js/app.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/sw-register.js"></script>
 </body>
 </html>

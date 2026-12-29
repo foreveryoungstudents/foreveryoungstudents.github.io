@@ -1,0 +1,21 @@
+/* Forever Young Students — brand tokens */
+:root{
+  --ink:#14213D; --ink-deep:#070C17; --milk-dim:#D8D1C2; --milk-soft:#E4DDCC; --milk:#F5EFE3; --gold:#B8975A; --dusty:#8FA3B8; --graphite:#2B2D33;
+  --bg:var(--milk); --tx:var(--graphite); --hd:var(--ink); --cd:#FFFDF8; --bd:var(--dusty);
+  --accent:var(--gold); --ok:#3e7a5a; --bad:#a8473f;
+  --f-serif:'Playfair Display',Georgia,serif; --f-sans:Inter,system-ui,sans-serif;
+  --r:6px; --shadow:0 6px 16px #14213D14;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:var(--ink-deep);--tx:var(--milk-dim);--hd:var(--milk-soft);--cd:#0D1526;--bd:#232F48}}
+:root[data-theme="dark"]{--bg:var(--ink-deep);--tx:var(--milk-dim);--hd:var(--milk-soft);--cd:#0D1526;--bd:#232F48}
+*{box-sizing:border-box;margin:0}
+html,body{background:var(--bg)}
+body{color:var(--tx);font:15px/1.55 var(--f-sans)}
+h1,h2,h3,.serif{font-family:var(--f-serif);color:var(--hd)}
+em.tagline{font:italic 400 22px var(--f-serif)}
+hr.gold{border:0;border-top:1px solid var(--gold)}
+#net{background:var(--gold);color:var(--ink);text-align:center;font-size:12px;padding:3px}
+/* line icons */
+.ic{width:1em;height:1em;vertical-align:-.15em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ic.fill{fill:currentColor}

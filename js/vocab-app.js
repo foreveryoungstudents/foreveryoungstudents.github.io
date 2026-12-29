@@ -1,0 +1,3319 @@
+// ============ Data ============
+const LEVELS = [
+  { code: '1', name: 'Интернациональные' },
+  { code: '2', name: 'База' },
+  { code: '3', name: 'Наполнение' },
+  { code: '4', name: 'Коммуникация' },
+  { code: '5', name: 'Монологи' },
+  { code: '6', name: 'Резерв' },
+  { code: 'P',  name: 'Профессиональные' },
+  { code: 'T',  name: 'К текстам' },
+  { code: 'S',  name: 'Специальный' },
+];
+
+// Старые коды CEFR → новые номера. Применяется ко всем данным (БД, JSON, импорт, избранное).
+const LEGACY_LEVELS = { A1: '1', A2: '2', B1: '3', B2: '4', C1: '5', C2: '6' };
+function normLevel(l) {
+  const s = String(l == null ? '' : l).trim().toUpperCase();
+  return LEGACY_LEVELS[s] || s;
+}
+// «word|A1» → «word|1» (ключи избранного)
+function normStarKey(k) {
+  const i = String(k).lastIndexOf('|');
+  return i < 0 ? k : k.slice(0, i + 1) + normLevel(k.slice(i + 1));
+}
+
+// Иконки загружаются из data/topic-icons.json при старте (loadTopicIcons).
+// Чтобы добавить новую тему для всех пользователей — отредактируй этот файл и залей на GitHub.
+let DEFAULT_TOPIC_ICONS = {};
+
+// Пользовательские иконки (хранятся в IndexedDB через ключ 'topicIcons')
+// Применяются поверх DEFAULT_TOPIC_ICONS
+let USER_TOPIC_ICONS = {};
+
+// ============ Линейные значки вместо эмодзи (для карточек тем) ============
+// Эмодзи темы (из topic-icons.json или выбранный пользователем) отображается как
+// линейный значок. Если для эмодзи значка нет — показывается сам эмодзи.
+const TOPIC_SVG = {
+    folder: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+    users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+    apple: '<path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"/><path d="M10 2c1 .5 2 2 2 5"/>',
+    utensils: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+    coffee: '<path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/>',
+    home: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+    plane: '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
+    briefcase: '<rect width="20" height="14" x="2" y="7" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
+    library: '<path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/>',
+    book: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+    leaf: '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>',
+    paw: '<circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/>',
+    ball: '<circle cx="12" cy="12" r="10"/><path d="m12 7 4 3-1.5 5h-5L8 10z"/><path d="M12 2v5M20 8l-4 2M18 19l-3.5-4M6 19l3.5-4M4 8l4 2"/>',
+    trophy: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+    medal: '<path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15"/><path d="M11 12 5.12 2.2"/><path d="m13 12 5.88-9.8"/><path d="M8 7h8"/><circle cx="12" cy="17" r="5"/>',
+    target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+    laptop: '<path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16"/>',
+    shirt: '<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>',
+    gem: '<path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/>',
+    clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+    calendar: '<rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/>',
+    hash: '<line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/>',
+    palette: '<circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>',
+    brush: '<path d="m9.06 11.9 8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"/><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"/>',
+    smile: '<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/>',
+    thumbs: '<path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+    cloud: '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
+    moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+    star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+    zap: '<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',
+    drop: '<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>',
+    flame: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+    snow: '<line x1="2" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="22"/><path d="m20 16-4-4 4-4"/><path d="m4 8 4 4-4 4"/><path d="m16 4-4 4-4-4"/><path d="m8 20 4-4 4 4"/>',
+    globe: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
+    mountain: '<path d="m8 3 4 8 5-5 5 15H2L8 3z"/>',
+    waves: '<path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>',
+    car: '<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>',
+    truck: '<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
+    anchor: '<path d="M12 22V8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/><circle cx="12" cy="5" r="3"/>',
+    building: '<rect width="16" height="20" x="4" y="2" rx="2" ry="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/>',
+    landmark: '<line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/><line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/><polygon points="12 2 20 7 4 7"/>',
+    factory: '<path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M17 18h1"/><path d="M12 18h1"/><path d="M7 18h1"/>',
+    chart: '<line x1="12" x2="12" y1="20" y2="10"/><line x1="18" x2="18" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="16"/>',
+    trend: '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
+    sparkles: '<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>',
+    microscope: '<path d="M6 18h8"/><path d="M3 22h18"/><path d="M14 22a7 7 0 1 0 0-14h-1"/><path d="M9 14h2"/><path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z"/><path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3"/>',
+    flask: '<path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/>',
+    cloudmsg: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+    msg: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+    help: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+    heart: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+    pulse: '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
+    brain: '<path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"/>',
+    eye: '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+    pill: '<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/>',
+    syringe: '<path d="m18 2 4 4"/><path d="m17 7 3-3"/><path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5"/><path d="m9 11 4 4"/><path d="m5 19-3 3"/><path d="m14 4 6 6"/>',
+    scale: '<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>',
+    megaphone: '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+    bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+    banknote: '<rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/>',
+    coins: '<circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/>',
+    cog: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+    cap: '<path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>',
+    handshake: '<path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/>',
+    hammer: '<path d="m15 12-8.5 8.5c-.83.83-2.17.83-3 0 0 0 0 0 0 0a2.12 2.12 0 0 1 0-3L12 9"/><path d="M17.64 15 22 10.64"/><path d="m20.91 11.7-1.25-1.25c-.6-.6-.93-1.4-.93-2.25v-.86L16.01 4.6a5.56 5.56 0 0 0-3.94-1.64H9l.92.82A6.18 6.18 0 0 1 12 8.4v1.56l2 2h2.47l2.26 1.91"/>',
+    wrench: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+    map: '<polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/>',
+    pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+    tv: '<rect width="20" height="15" x="2" y="7" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/>',
+    music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+    camera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
+    clapper: '<path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',
+    gamepad: '<line x1="6" x2="10" y1="12" y2="12"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="15" x2="15.01" y1="13" y2="13"/><line x1="18" x2="18.01" y1="11" y2="11"/><rect width="20" height="12" x="2" y="6" rx="2"/>',
+    gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>',
+    umbrella: '<path d="M22 12a10.06 10.06 1 0 0-20 0Z"/><path d="M12 12v8a2 2 0 0 0 4 0"/><path d="M12 2v1"/>',
+    flag: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/>',
+    amphora: '<path d="M8 3h8"/><path d="M9.5 3v3.2C6.8 7.3 5.5 9.6 5.5 12.5c0 4 2.7 7.5 6.5 8.5 3.8-1 6.5-4.5 6.5-8.5 0-2.9-1.3-5.2-4-6.3V3"/>',
+    cart: '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>',
+    link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+    pen: '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>',
+    clipboard: '<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/>',
+    ruler: '<path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/>',
+    mail: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+    lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+    bulb: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
+    package: '<path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>'
+};
+const TOPIC_EMOJI_GROUPS = {
+    folder: '📁 📂 🗂 🗃',
+    users: '👨‍👩‍👧 👪 👥 🫂',
+    user: '🧑 👤 👩 👨 👶 👴 👵 🧔 👩‍🦰 👩‍🦱 👩‍🦳 👩‍🦲 🧕 👲 🧙 🧝 🧛 🧜 👷 💂 🕵 👨‍⚕ 👩‍⚕ 👨‍🎓 👩‍🎓 👨‍🏫 👩‍🏫 👨‍⚖ 👩‍⚖ 👨‍🍳 👩‍🍳 👨‍🔧 👩‍🔧 👨‍🏭 👩‍🏭 👨‍💼 👩‍💼 👨‍🔬 👩‍🔬',
+    apple: '🍎',
+    utensils: '🍽 🍊 🍋 🍇 🍓 🍅 🥕 🥑 🥦 🌽 🍆 🫑 🥝 🍑 🍒 🥭 🍞 🥐 🧀 🍕 🍔 🍟 🌮 🌯 🥙 🥗 🍜 🍝 🍣 🍱 🍛 🥘 🍳 🥞 🧆 🍫 🍰 🎂',
+    coffee: '☕ 🍵 🧃 🥤 🍷 🍸 🍹 🍺 🧋 🥛',
+    home: '🏠 🏡 🏘 🛋 🛏 🚪 🪟 🪑 🛁 🪥 🧴 🧸 🎀 🪆 🏮 🕯 🪞 🪜 🧹 🧺',
+    plane: '✈ 🛩 🚀 🛸 🚁',
+    briefcase: '💼 🧳 🎒 👜 👛',
+    library: '📚',
+    book: '📖 📜',
+    leaf: '🌳 🌲 🌱 🌸 🌺 🌻 🌹 🍀 🌵 🌴 🍁 🍂 🍃 🌾 🍄 🌰 🌿',
+    paw: '🐾 🐶 🐱 🐴 🐸 🐝 🦋 🐢 🦁 🐯 🐻 🐼 🐨 🦊 🐺 🦝 🦦 🦥 🦔 🐭 🐰 🦌 🐊 🐦 🦅 🦆 🦉 🦜 🐧 🦚 🦩 🐓 🦃 🐠 🐬 🐳 🦈 🐙 🦑',
+    ball: '⚽ 🏀 🏈 ⚾ 🎾 🏐 🏉 🥏 🎱 🏓 🏸 🥍 🏒 🥊 🥋 ⛳',
+    trophy: '🏆',
+    medal: '🥇 🥈 🥉 🏅',
+    target: '🎯',
+    laptop: '💻 🖥 ⌨ 🖱',
+    shirt: '👕 👔 👖 👗 👘 🥻 👙 🩱 🩲 🩳 👟 👠 👡 👢 🥾 🧣 🧤 🧥',
+    gem: '👒 🧢 👑 💍 💎 👓 🕶 🥽',
+    clock: '⏰ ⌚ ⏳ 🕐 🕑 🕒 🕓 🕔 🕕 🕖 🕗 🕘 🕙 🕚',
+    calendar: '📅 🗓',
+    hash: '🔢 1⃣ 2⃣ 3⃣ 4⃣ 5⃣ 6⃣ 7⃣ 8⃣ 9⃣ 🔟',
+    palette: '🎨',
+    brush: '💄 💅',
+    smile: '🙂 😊 😍 🤔 😎 😀 😂 🤣 😢 😭 😡 😱 😴 🥳 😇 🤗',
+    thumbs: '👍 👎 🙌 👏 🤞 ✌ 👌 🤙 🫶',
+    sun: '☀ 🌤 ⛅ 🌞',
+    cloud: '☁ 🌧 ⛈ 🌨 🌩 🌪',
+    moon: '🌙',
+    star: '⭐ 🌟 ✨ 💫',
+    zap: '⚡ 🌀 🌈',
+    drop: '💧',
+    flame: '🔥',
+    snow: '❄',
+    globe: '🌍 🌎 🌏 🪐',
+    mountain: '🏔 🌋 🗻 🏕 🌅 🌄 🌠 🏞 ⛷ 🏂 🛷 🥌 🎿 🤿',
+    waves: '🌊',
+    car: '🚗 🚕 🚌 🚅 🚲 🛴 🚑 🚒 🚓 🛻 🚐 🛺 🚠 🚡 🚂 🏎 🚙',
+    truck: '🚚 🚛',
+    anchor: '⛵ 🚢 🛳 🚤 🛶',
+    building: '🏢 🏫 🏥 🏰 🏙 🌆 🏗',
+    landmark: '🏛 🏦 ⛩ 🗽',
+    factory: '🏭',
+    chart: '📊 📉',
+    trend: '📈 💹',
+    sparkles: '🎭 🪄',
+    microscope: '🔬 🔭',
+    flask: '🧪 🧫 🧬',
+    cloudmsg: '💭',
+    msg: '💬',
+    help: '❓ ❔',
+    heart: '❤ 🙏 💔 💗 💓 💞 💝 💖 💘 🩷 ❤‍🔥',
+    pulse: '🏃 🏄 🏊 🚴 🧘 🤸 🏋 🤼 🤺 🏇 🫀 🫁 🩺 🩹',
+    brain: '🧠',
+    eye: '👁',
+    pill: '💊',
+    syringe: '💉',
+    scale: '⚖',
+    megaphone: '📣 📢',
+    bell: '🔔 🛎',
+    banknote: '💵 💳 🏧',
+    coins: '💰',
+    cog: '⚙',
+    cap: '🎓',
+    handshake: '🤝',
+    hammer: '🔨 ⛏ 🧰',
+    wrench: '🔧 🪛 🧲 🪤 🪣 💈',
+    map: '🗺',
+    pin: '📍 📌',
+    tv: '📺 📻',
+    music: '🎵 🎶 🎤 🎸 🎹 🎻 🪗 🎺 🥁 🪘',
+    camera: '📷 📽 🎞',
+    clapper: '🎬',
+    gamepad: '🎮 🕹 🎲 🎪 🎉 🎊 🎈 🎠 🎡 🎢 🎳',
+    gift: '🎁',
+    umbrella: '☂',
+    flag: '🏁 🚩',
+    amphora: '🏺',
+    cart: '🛒',
+    link: '🔗 📎 🖇',
+    pen: '✏ 📝 🖊 🖋 ✒ ✂',
+    clipboard: '📋',
+    ruler: '📐 📏',
+    mail: '📤 📥 📬 📮 🗳',
+    lock: '🔒 🔑 🗝 🛡',
+    bulb: '💡 🔦',
+    package: '📦 📫'
+};
+const TOPIC_EMOJI_MAP = (function () {
+  const map = {};
+  const clean = e => e.replace(/[\uFE0F\u20E3]/g, '');
+  for (const [name, list] of Object.entries(TOPIC_EMOJI_GROUPS)) {
+    list.split(' ').forEach(e => { if (e) map[clean(e)] = name; });
+  }
+  return map;
+})();
+
+function topicIconHtml(emoji) {
+  if (!emoji) emoji = '📁';
+  const clean = emoji.replace(/[\uFE0F\u20E3]/g, '');
+  // точное совпадение, затем первый символ (для составных эмодзи с ZWJ)
+  let name = TOPIC_EMOJI_MAP[clean] || TOPIC_EMOJI_MAP[Array.from(clean)[0]];
+  const svgName = (name && TOPIC_SVG[name]) ? name : (TOPIC_SVG.folder ? 'folder' : null);
+  if (!svgName) return emoji;
+  name = svgName;
+  return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+         'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+         TOPIC_SVG[name] + '</svg>';
+}
+
+// Геттер: сначала пользовательская иконка (IndexedDB), потом из JSON-файла, потом 📁
+function getTopicIcon(topic) {
+  return USER_TOPIC_ICONS[topic] || DEFAULT_TOPIC_ICONS[topic] || '📁';
+}
+
+// Загружает ./data/topic-icons.json с сервера/GitHub и заполняет DEFAULT_TOPIC_ICONS.
+// Вызывается один раз при старте. Если файл недоступен — fallback 📁.
+async function loadTopicIcons() {
+  try {
+    const data = (window.FY && FY.data && FY.data['topic-icons']) || null;
+    if (data && typeof data === 'object') {
+      DEFAULT_TOPIC_ICONS = data;
+    }
+  } catch(e) {
+    console.warn('topic-icons.json не загружен:', e);
+  }
+}
+
+// Экспортирует объединённый словарь иконок (DEFAULT + USER) в topic-icons.json.
+// Залей получившийся файл на GitHub в папку data/ — и все пользователи получат твои назначения.
+function exportTopicIcons() {
+  const merged = Object.assign({}, DEFAULT_TOPIC_ICONS, USER_TOPIC_ICONS);
+  const json = JSON.stringify(merged, null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'topic-icons.json';
+  a.click();
+  setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+}
+
+// Встроенный базовый словарь
+const SEED_WORDS = [
+  // 1
+  { word: 'hello', translation: 'привет', ipa: '/həˈləʊ/', example: 'Hello, how are you?', level: '1', topic: 'Общение' },
+  // 2
+  { word: 'weather', translation: 'погода', ipa: '/ˈwɛðə/', example: 'The weather is nice.', level: '2', topic: 'Погода' },
+  // 3
+  { word: 'achieve', translation: 'достигать', ipa: '/əˈtʃiːv/', example: 'She achieved her goal.', level: '3', topic: 'Работа' },
+  // 4
+  { word: 'acknowledge', translation: 'признавать', ipa: '/əkˈnɒlɪdʒ/', example: 'He acknowledged his mistake.', level: '4', topic: 'Абстрактные' },
+  // 5
+  { word: 'scrutinize', translation: 'тщательно изучать', ipa: '/ˈskruːtɪnaɪz/', example: 'Scrutinize the contract.', level: '5', topic: 'Бизнес' },
+  // 6
+  { word: 'quintessential', translation: 'квинтэссенциальный', ipa: '/ˌkwɪntɪˈsɛnʃəl/', example: 'The quintessential English gentleman.', level: '6', topic: 'Абстрактные' },
+];
+
+// ============ Group / Specialisation ============
+// Определяем группу из URL: ?group=it  или  ?group=design  и т.д.
+// Поддерживаемые значения: it, design, marketing, tourism  (можно добавлять)
+const URL_PARAMS   = new URLSearchParams(window.location.search);
+const CURRENT_GROUP = (URL_PARAMS.get('group') || '').toLowerCase().trim();
+
+const GROUP_META = {
+  it:        { label: 'IT',              icon: '💻', color: 'var(--group-bg)' },
+  design:    { label: 'Дизайн',         icon: '🎨', color: 'var(--group-bg)' },
+  marketing: { label: 'Маркетинг',      icon: '📣', color: 'var(--group-bg)' },
+  tourism:   { label: 'Туризм',         icon: '🗺️', color: 'var(--group-bg)' },
+  beads:     { label: 'Game of Beads',  icon: '📿', color: 'var(--group-bg)' },
+  drone:     { label: 'Дроны',           icon: '🚁', color: 'var(--group-bg)' },
+};
+
+// ============ Professional vocabulary per group ============
+// Слова загружаются из внешних JSON-файлов: data/{group}-vocab.json
+// Чтобы обновить словарь группы — отредактируй нужный файл и залей на GitHub.
+
+// Кэш загруженных профессиональных слов (заполняется один раз при старте)
+let _profWordsCache = null;
+
+async function loadProfWords() {
+  if (!CURRENT_GROUP) return [];
+  // Группы без отдельного проф. файла (например, beads) хранят слова иначе
+  const GROUPS_WITH_FILES = ['it', 'design', 'marketing', 'tourism', 'beads', 'drone'];
+  if (!GROUPS_WITH_FILES.includes(CURRENT_GROUP)) return [];
+  try {
+    const res = await fetch(`./data/${CURRENT_GROUP}-vocab.json`);
+    if (!res.ok) { console.warn(`Не удалось загрузить data/${CURRENT_GROUP}-vocab.json`); return []; }
+    const words = await res.json();
+    return words.map(w => ({ ...w, level: normLevel(w.level), group: CURRENT_GROUP }));
+  } catch(e) {
+    console.warn('Ошибка загрузки проф. словаря:', e);
+    return [];
+  }
+}
+
+function getProfWords() {
+  // Синхронный fallback — возвращает уже загруженный кэш (или пустой массив до загрузки)
+  return _profWordsCache || [];
+}
+
+// Обратный индекс: word|level → group (строится после загрузки проф. слов)
+// Используется для разметки старых S-записей без поля group.
+let PROF_WORD_GROUP_INDEX = new Map();
+
+function buildProfWordGroupIndex(words) {
+  const idx = new Map();
+  for (const w of words) {
+    if (w.group) idx.set(w.word.toLowerCase() + '|S', w.group);
+  }
+  PROF_WORD_GROUP_INDEX = idx;
+}
+
+// ============ Starred persistence via localStorage ============
+// Ключ зависит от группы — у каждой группы своё избранное на устройстве
+function starredKey() {
+  return 'fy_vocab_starred_' + (CURRENT_GROUP || 'local');
+}
+
+function loadStarredFromLS() {
+  try {
+    const raw = localStorage.getItem(starredKey());
+    if (!raw) return new Set();
+    return new Set(JSON.parse(raw).map(normStarKey));
+  } catch(e) { return new Set(); }
+}
+
+function saveStarredToLS(starredWords) {
+  // Сохраняем массив слов (строк) а не id — id могут меняться при пересеве
+  try {
+    const words = [...starredWords].map(id => {
+      const w = state.wordsById.get(id);
+      return w ? (w.word + '|' + w.level) : null;
+    }).filter(Boolean);
+    localStorage.setItem(starredKey(), JSON.stringify(words));
+  } catch(e) {}
+}
+
+// Восстанавливает starred из localStorage по ключу word|level
+function restoreStarredFromLS() {
+  try {
+    const raw = localStorage.getItem(starredKey());
+    if (!raw) return;
+    const keys = new Set(JSON.parse(raw).map(normStarKey));
+    let changed = false;
+    for (const w of state.words) {
+      const k = w.word + '|' + w.level;
+      if (keys.has(k) && !w.starred) {
+        w.starred = true;
+        state.starredIds.add(w.id);
+        scheduleSave(w.id);
+        changed = true;
+      }
+    }
+  } catch(e) {}
+}
+
+// ============ State ============
+let state = {
+  currentLevel: '1',
+  currentTopic: null,
+  currentIndex: 0,
+  words: [],              // массив всех слов, каждое: {id, word, translation, ipa, example, level, topic, starred}
+  wordsById: new Map(),   // id → word для O(1) поиска
+  topicIndex: new Map(),  // "1|Еда" → [id, id, ...]
+  starredIds: new Set(),  // id избранных слов
+  voices: [],
+  selectedVoice: null,
+  mediaRecorder: null,
+  recordedChunks: [],
+  isRecording: false,
+  showTranslation: true,
+  micStream: null,
+  lastRecordingUrl: null,
+  trainingMode: 'topic',  // 'topic' | 'starred'
+  editMode: false,        // разблокировка редактирования полей карточки
+  pendingEdits: {},       // буфер несохранённых изменений карточки
+  saveQueue: new Set(),   // id слов, которые надо сохранить (для дебаунса)
+  saveTimer: null,
+  db: null,
+};
+
+// ============ Storage: IndexedDB ============
+const DB_NAME = 'fyVocabDB';
+const DB_VERSION = 3;
+const STORE = 'words';
+const SETTINGS_STORE = 'settings';
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = (e) => {
+      const db = e.target.result;
+      const oldVersion = e.oldVersion;
+      // При обновлении до версии 3 — полный сброс (новый сид)
+      if (oldVersion < 3) {
+        if (db.objectStoreNames.contains(STORE)) db.deleteObjectStore(STORE);
+        if (db.objectStoreNames.contains(SETTINGS_STORE)) db.deleteObjectStore(SETTINGS_STORE);
+      }
+      if (!db.objectStoreNames.contains(STORE)) {
+        const store = db.createObjectStore(STORE, { keyPath: 'id', autoIncrement: true });
+        store.createIndex('level_topic', ['level', 'topic']);
+        store.createIndex('starred', 'starred');
+      }
+      if (!db.objectStoreNames.contains(SETTINGS_STORE)) {
+        db.createObjectStore(SETTINGS_STORE, { keyPath: 'key' });
+      }
+    };
+    req.onsuccess = (e) => resolve(e.target.result);
+    req.onerror = (e) => reject(e.target.error);
+  });
+}
+
+function dbTx(mode) {
+  return state.db.transaction(STORE, mode).objectStore(STORE);
+}
+
+// Хранение настроек (key-value)
+function dbGetSetting(key) {
+  return new Promise((resolve) => {
+    try {
+      const tx = state.db.transaction(SETTINGS_STORE, 'readonly');
+      const req = tx.objectStore(SETTINGS_STORE).get(key);
+      req.onsuccess = () => resolve(req.result ? req.result.value : null);
+      req.onerror = () => resolve(null);
+    } catch(e) { resolve(null); }
+  });
+}
+function dbSetSetting(key, value) {
+  return new Promise((resolve, reject) => {
+    try {
+      const tx = state.db.transaction(SETTINGS_STORE, 'readwrite');
+      tx.objectStore(SETTINGS_STORE).put({ key, value });
+      tx.oncomplete = () => resolve();
+      tx.onerror = (e) => reject(e.target.error);
+    } catch(e) { reject(e); }
+  });
+}
+
+// Массовая запись — одна транзакция для всего массива.
+// Записи с id → put (обновление), без id → add (вставка с autoincrement).
+function dbBulkPut(records) {
+  return new Promise((resolve, reject) => {
+    const tx = state.db.transaction(STORE, 'readwrite');
+    const store = tx.objectStore(STORE);
+    for (const r of records) {
+      const req = (r.id != null) ? store.put(r) : store.add(r);
+      req.onsuccess = (e) => { if (r.id == null) r.id = e.target.result; };
+    }
+    tx.oncomplete = () => resolve();
+    tx.onerror  = (e) => reject(e.target.error);
+    tx.onabort  = (e) => reject(e.target.error);
+  });
+}
+
+function _dbGetAllRaw() {
+  return new Promise((resolve, reject) => {
+    const req = dbTx('readonly').getAll();
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = (e) => reject(e.target.error);
+  });
+}
+// Читает все слова; записи со старыми уровнями (A1–C2) переводит в 1–6 и сохраняет обратно
+async function dbGetAll() {
+  const items = await _dbGetAllRaw();
+  const fixed = [];
+  for (const w of items) {
+    const nl = normLevel(w.level);
+    if (nl !== w.level) { w.level = nl; fixed.push(w); }
+  }
+  if (fixed.length) {
+    try { await dbBulkPut(fixed); } catch (e) { console.warn('Не удалось обновить уровни:', e); }
+  }
+  return items;
+}
+
+function dbDelete(id) {
+  return new Promise((resolve, reject) => {
+    const req = dbTx('readwrite').delete(id);
+    req.onsuccess = () => resolve();
+    req.onerror = (e) => reject(e.target.error);
+  });
+}
+
+// Дебаунс автосохранения — пишем изменённые слова раз в ~500 мс
+function scheduleSave(id) {
+  state.saveQueue.add(id);
+  if (state.saveTimer) clearTimeout(state.saveTimer);
+  state.saveTimer = setTimeout(flushSaveQueue, 500);
+}
+
+async function flushSaveQueue() {
+  if (state.saveQueue.size === 0) return;
+  const ids = [...state.saveQueue];
+  state.saveQueue.clear();
+  const records = ids.map(id => state.wordsById.get(id)).filter(Boolean);
+  try {
+    await dbBulkPut(records);
+    backupToLocalStorage();
+  } catch(e) {
+    console.error('Save failed:', e);
+    alert('Ошибка сохранения в базу данных: ' + e.message);
+  }
+}
+
+// Резервная копия всего словаря в localStorage.
+// Срабатывает после каждого успешного сохранения в IndexedDB.
+function backupToLocalStorage() {
+  try {
+    const data = state.words.map(w => ({
+      word: w.word, translation: w.translation, ipa: w.ipa || '',
+      hint: w.hint || '', example: w.example || '',
+      exampleTranslation: w.exampleTranslation || '',
+      level: w.level, topic: w.topic, starred: !!w.starred,
+    }));
+    localStorage.setItem('fy_vocabBackup', JSON.stringify(data));
+    localStorage.setItem('fy_vocabBackupDate', new Date().toISOString());
+  } catch(e) {
+    // localStorage может быть переполнен — не критично
+    console.warn('localStorage backup failed:', e);
+  }
+}
+
+// Индексы
+function rebuildIndexes() {
+  state.wordsById = new Map();
+  state.topicIndex = new Map();
+  state.starredIds = new Set();
+  for (const w of state.words) {
+    state.wordsById.set(w.id, w);
+    const key = w.level + '|' + gname(w);
+    if (!state.topicIndex.has(key)) state.topicIndex.set(key, []);
+    state.topicIndex.get(key).push(w.id);
+    if (w.starred) state.starredIds.add(w.id);
+  }
+}
+
+function addWordToIndexes(w) {
+  state.words.push(w);
+  state.wordsById.set(w.id, w);
+  const key = w.level + '|' + gname(w);
+  if (!state.topicIndex.has(key)) state.topicIndex.set(key, []);
+  state.topicIndex.get(key).push(w.id);
+  if (w.starred) state.starredIds.add(w.id);
+}
+
+function removeWordFromIndexes(id) {
+  const w = state.wordsById.get(id);
+  if (!w) return;
+  state.wordsById.delete(id);
+  state.words = state.words.filter(x => x.id !== id);
+  const key = w.level + '|' + gname(w);
+  const arr = state.topicIndex.get(key);
+  if (arr) {
+    const idx = arr.indexOf(id);
+    if (idx >= 0) arr.splice(idx, 1);
+    if (arr.length === 0) state.topicIndex.delete(key);
+  }
+  state.starredIds.delete(id);
+}
+
+// Миграция из localStorage в IndexedDB (однократно)
+async function migrateFromLocalStorage() {
+  try {
+    const saved = localStorage.getItem('fy_vocabWords');
+    if (!saved) return false;
+    const parsed = JSON.parse(saved);
+    if (!Array.isArray(parsed) || parsed.length === 0) return false;
+    // Записываем в IndexedDB, назначая id автоинкрементом
+    const records = parsed.map(w => ({
+      word: w.word || '',
+      translation: w.translation || '',
+      ipa: w.ipa || '',
+      example: w.example || '',
+      exampleTranslation: w.exampleTranslation || '',
+      level: normLevel(w.level) || '1',
+      topic: w.topic || 'Разное',
+      starred: false,
+    }));
+    await dbBulkPut(records);
+    // Помечаем, что миграция выполнена, но сам localStorage пока оставляем как бэкап
+    localStorage.setItem('fy_vocabMigrated', '1');
+    return true;
+  } catch(e) {
+    console.warn('Migration failed:', e);
+    return false;
+  }
+}
+
+async function loadWords() {
+  state.db = await openDB();
+
+  // Загружаем профессиональный словарь из внешнего JSON (один раз)
+  _profWordsCache = await loadProfWords();
+  buildProfWordGroupIndex(_profWordsCache);
+
+  let items = await dbGetAll();
+  if (items.length === 0) {
+    // Первый запуск — пробуем восстановить из резервной копии
+    const backup = localStorage.getItem('fy_vocabBackup');
+    if (backup) {
+      try {
+        const parsed = JSON.parse(backup);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          const date = localStorage.getItem('fy_vocabBackupDate') || 'неизвестно';
+          const ok = confirm(
+            `База данных пуста. Найдена резервная копия от ${date.slice(0,10)} (${parsed.length} слов).\n\nВосстановить?`
+          );
+          if (ok) {
+            await dbBulkPut(parsed.map(w => ({ ...w, level: normLevel(w.level), id: undefined })));
+            items = await dbGetAll();
+            state.words = items;
+            rebuildIndexes();
+            restoreStarredFromLS();
+            renderTopics();
+            renderStudyArea();
+            return;
+          }
+        }
+      } catch(e) { console.warn('Backup restore failed:', e); }
+    }
+    // Пробуем миграцию из старого localStorage, иначе seed
+    const migrated = await migrateFromLocalStorage();
+    if (!migrated) {
+      // Seed: общий словарь + профессиональный блок группы
+      const baseRecords = [];  // стартовые слова не нужны: уровень 1 приходит из data/level-1
+      const profRecords = getProfWords().map(w => ({ exampleTranslation: '', ...w, starred: false }));
+      await dbBulkPut([...baseRecords, ...profRecords]);
+    }
+    items = await dbGetAll();
+  } else {
+    // При каждом запуске проверяем — есть ли новые проф. слова, которых ещё нет в БД
+    // (обновление словаря без потери пользовательских данных)
+    const profWords = getProfWords();
+    if (profWords.length > 0) {
+      const existingKeys = new Set(items.map(w => w.word.toLowerCase() + '|' + w.level));
+      const toAdd = profWords.filter(w => !existingKeys.has(w.word.toLowerCase() + '|' + w.level));
+      if (toAdd.length > 0) {
+        const newRecords = toAdd.map(w => ({ exampleTranslation: '', ...w, starred: false }));
+        await dbBulkPut(newRecords);
+        items = await dbGetAll();
+      }
+
+      // Дозаполняем пустые переводы примеров из файла группы (существующие не трогаем)
+      const profMap = new Map(profWords.map(w => [w.word.toLowerCase() + '|' + w.level, w]));
+      const toFill = [];
+      for (const it of items) {
+        const pw = profMap.get(it.word.toLowerCase() + '|' + it.level);
+        if (pw && pw.exampleTranslation && !it.exampleTranslation) {
+          it.exampleTranslation = pw.exampleTranslation;
+          toFill.push(it);
+        }
+      }
+      if (toFill.length > 0) {
+        await dbBulkPut(toFill);
+        items = await dbGetAll();
+      }
+    }
+  }
+
+  // Данные уровней. У каждого уровня своя БД — файл data/level-N.json: он главнее браузера
+  // (правки, переименования тем и удаления подхватываются; starred студента сохраняется).
+  // Если файла уровня нет, слова этого уровня берутся из general-vocab.json (только добавление/обновление).
+  try {
+    const seeds = {}, auth = new Set();
+    if (window.FY && FY.data && Array.isArray(FY.data['level-1'])) { seeds['1'] = FY.data['level-1'].map(x => Object.assign({}, x)); auth.add('1'); }
+    for (const x of ((window.FY && FY.data && FY.data['general-vocab']) || [])) { const lv = normLevel(x.level); if (lv === '1') continue; (seeds[lv] = seeds[lv] || []).push(Object.assign({}, x)); auth.add(lv); }
+    for (const x of ((window.FY && FY.data && FY.data['prof-vocab']) || [])) { (seeds.P = seeds.P || []).push(Object.assign({}, x)); auth.add('P'); }
+    for (const x of ((window.FY && FY.data && FY.data['text-vocab']) || [])) { (seeds.T = seeds.T || []).push(Object.assign({}, x)); auth.add('T'); }
+    items = await dbGetAll();
+    const put = [], del = [];
+    for (const lv of Object.keys(seeds)) {
+      const map = new Map(items.filter(w => w.level === lv).map(w => [w.word.toLowerCase() + '|' + (w.hint || ''), w]));
+      const seen = new Set(), keep = new Set();
+      const byTr = new Map(items.filter(w => w.level === lv).map(w => [w.word.toLowerCase() + '|' + w.translation, w]));
+      for (const x of seeds[lv]) {
+        x.level = lv;
+        const k = x.word.toLowerCase() + '|' + (x.hint || ''); seen.add(k);
+        let e = map.get(k) || byTr.get(x.word.toLowerCase() + '|' + x.translation);
+        if (e && keep.has(e.id)) e = undefined;
+        if (e) {
+          keep.add(e.id);
+          let ch = false;
+          for (const f of ['translation', 'ipa', 'example', 'exampleTranslation', 'topic', 'hint', 'pos']) if (x[f] !== undefined && x[f] !== e[f]) { e[f] = x[f]; ch = true; }
+          if (auth.has(lv) && e.src !== 'file') { e.src = 'file'; ch = true; }
+          if (ch) put.push(e);
+        } else put.push({ ...x, starred: false, exampleTranslation: x.exampleTranslation || '', hint: x.hint || '', src: auth.has(lv) ? 'file' : undefined });
+      }
+      // файл уровня — единственный источник: всё, чего в нём нет (старые копии, дубли), удаляется из браузера
+      if (auth.has(lv)) for (const w of items) if (w.level === lv && w.src === 'file' && !keep.has(w.id)) del.push(w.id);
+    }
+    // устаревшие уровни из файла (например, прежние A2/B1 Words) — убрать из браузера
+    for (const w of items) if (w.src === 'file' && !seeds[w.level] && !del.includes(w.id)) del.push(w.id);
+    if (put.length) await dbBulkPut(put);
+    if (del.length) await new Promise((res, rej) => { const tx = state.db.transaction(STORE, 'readwrite'); del.forEach(id => tx.objectStore(STORE).delete(id)); tx.oncomplete = res; tx.onerror = e => rej(e.target.error); });
+    if (put.length || del.length) items = await dbGetAll();
+    // порядок слов как в файлах (новые записи не уезжают в конец), добавленные студентом — после
+    const ord = new Map();
+    for (const lv of Object.keys(seeds)) seeds[lv].forEach((x, i) => ord.set(lv + '|' + x.word.toLowerCase() + '|' + (x.hint || ''), i));
+    const pos = w => { const i = ord.get(w.level + '|' + w.word.toLowerCase() + '|' + (w.hint || '')); return i === undefined ? 1e9 : i; };
+    items.sort((a, b) => pos(a) - pos(b));
+    if (!auth.has('1')) {
+      console.warn('data/level-1.json не найден или пуст');
+      const g = document.getElementById('topicsGrid');
+      if (g && !document.getElementById('l1Warn')) g.insertAdjacentHTML('beforebegin', '<div id="l1Warn" class="empty-state" style="padding:.6rem 0">' + ic('alert') + ' Не найден data/level-1.json — на уровне 1 показаны слова, сохранённые в браузере</div>');
+    }
+  } catch (e) { console.warn('Синхронизация уровней:', e); }
+
+  // Миграция: для старых записей добавляем поле exampleTranslation и hint, если их нет
+  const needsUpdate = items.filter(w => w.exampleTranslation === undefined || w.hint === undefined);
+  if (needsUpdate.length > 0) {
+    needsUpdate.forEach(w => {
+      if (w.exampleTranslation === undefined) w.exampleTranslation = '';
+      if (w.hint === undefined) w.hint = '';
+    });
+    try {
+      await dbBulkPut(needsUpdate);
+    } catch(e) {
+      console.warn('Не удалось мигрировать поля:', e);
+    }
+  }
+
+  // Миграция: проставляем group у S-слов, которые попали в БД до появления этого поля.
+  // Нужно, чтобы у учителя/тестировщика, открывавшего несколько групп, S-слова не перемешивались.
+  const needsGroupStamp = items.filter(w => w.level === 'S' && !w.group);
+  if (needsGroupStamp.length > 0) {
+    const toSave = [];
+    for (const w of needsGroupStamp) {
+      const g = PROF_WORD_GROUP_INDEX.get(w.word.toLowerCase() + '|' + w.level);
+      if (g) {
+        w.group = g;
+        toSave.push(w);
+      }
+    }
+    if (toSave.length > 0) {
+      try { await dbBulkPut(toSave); } catch(e) { console.warn('Не удалось проставить group:', e); }
+    }
+  }
+
+  // Показываем только S-слова текущей группы (или без группы — это пользовательские добавления).
+  // Уровни 1–6 не фильтруем: они универсальны.
+  state.words = items.filter(w => {
+    if (w.level !== 'S') return true;
+    if (!w.group) return true;
+    return w.group === CURRENT_GROUP;
+  });
+  rebuildIndexes();
+
+  // Восстанавливаем Избранное из localStorage (сохраняется между сессиями)
+  restoreStarredFromLS();
+
+  // Загружаем пользовательские иконки тем из settings store
+  try {
+    const saved = await dbGetSetting('topicIcons');
+    if (saved && typeof saved === 'object') {
+      USER_TOPIC_ICONS = saved;
+    }
+  } catch(e) {
+    console.warn('Не удалось загрузить пользовательские иконки:', e);
+  }
+}
+
+// ============ Speech Synthesis ============
+function initVoices() {
+  const voices = speechSynthesis.getVoices();
+  state.voices = voices.filter(v => v.lang.startsWith('en'));
+  const select = document.getElementById('voiceSelect');
+  select.innerHTML = '';
+  if (state.voices.length === 0) {
+    select.innerHTML = '<option>Голоса загружаются...</option>';
+    return;
+  }
+  // Приоритет естественным голосам
+  const preferred = ['Samantha', 'Google', 'Microsoft', 'Alex', 'Daniel', 'Karen', 'Moira'];
+  state.voices.sort((a, b) => {
+    const aScore = preferred.findIndex(p => a.name.includes(p));
+    const bScore = preferred.findIndex(p => b.name.includes(p));
+    return (aScore === -1 ? 99 : aScore) - (bScore === -1 ? 99 : bScore);
+  });
+  state.voices.forEach((v, i) => {
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = `${v.name} (${v.lang})`;
+    select.appendChild(opt);
+  });
+
+  // Восстанавливаем сохранённый голос
+  const savedName = localStorage.getItem('fy_ttsVoiceName');
+  let restoredIdx = 0;
+  if (savedName) {
+    const found = state.voices.findIndex(v => v.name === savedName);
+    if (found !== -1) restoredIdx = found;
+  }
+  select.value = restoredIdx;
+  state.selectedVoice = state.voices[restoredIdx];
+
+  select.onchange = () => {
+    state.selectedVoice = state.voices[select.value];
+    localStorage.setItem('fy_ttsVoiceName', state.selectedVoice.name);
+    FY.store.set('voice', state.selectedVoice.name);
+  };
+}
+function vocabVoices() {
+  if ('speechSynthesis' in window) {
+    speechSynthesis.onvoiceschanged = initVoices;
+    initVoices();
+  }
+}
+
+// Управляет визуальным состоянием кнопок озвучки
+// Если передан button — подсвечивается только он, иначе все
+function setSpeakingState(active, button = null) {
+  if (button) {
+    button.classList.toggle('speaking', active);
+    button.disabled = active;
+  } else {
+    document.querySelectorAll('.speak-btn').forEach(btn => {
+      btn.classList.toggle('speaking', active);
+      btn.disabled = active;
+    });
+  }
+}
+
+function speak(text, rate = 0.9, button = null, raw = false) {
+  if (!('speechSynthesis' in window)) {
+    alert('Ваш браузер не поддерживает озвучку.');
+    return;
+  }
+  speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.raw = raw; // true: читать как написано («live» — прилагательное)
+  if (state.selectedVoice) utter.voice = state.selectedVoice;
+  utter.lang = state.selectedVoice ? state.selectedVoice.lang : 'en-GB';
+  utter.rate = rate;
+  utter.pitch = 1;
+
+  // Фикс бага Chrome: speechSynthesis зависает на длинных текстах (~15 сек)
+  // Решение: каждые 10 секунд делаем pause/resume пока идёт речь
+  let resumeTimer = null;
+  resumeTimer = setInterval(() => {
+    if (!speechSynthesis.speaking) { clearInterval(resumeTimer); return; }
+    speechSynthesis.pause();
+    speechSynthesis.resume();
+  }, 10000);
+
+  utter.onend = () => {
+    clearInterval(resumeTimer);
+    setSpeakingState(false, button);
+  };
+  utter.onerror = (e) => {
+    clearInterval(resumeTimer);
+    setSpeakingState(false, button);
+    // 'interrupted' — нормальное состояние при cancel(), не показываем ошибку
+    if (e.error !== 'interrupted') console.warn('TTS error:', e.error);
+  };
+
+  setSpeakingState(true, button);
+  speechSynthesis.speak(utter);
+}
+
+// ============ Group badge ============
+function renderGroupBadge() {
+  const el = document.getElementById('groupBadge');
+  if (!el) return;
+  const meta = GROUP_META[CURRENT_GROUP];
+  if (!meta) {
+    el.innerHTML = '';
+    return;
+  }
+  el.innerHTML = `<span class="group-badge" style="background:${meta.color}">${meta.icon} ${meta.label}</span>`;
+}
+
+// ============ Level bar ============
+function renderLevelBar() {
+  const bar = document.getElementById('levelBar');
+  bar.innerHTML = '';
+  LEVELS.forEach(lvl => {
+    if (!vocabLevelAllowed(lvl.code)) return;
+    // Уровень S показываем только если есть группа с профессиональными словами
+    if (lvl.code === 'S' && !CURRENT_GROUP) return;
+    const btn = document.createElement('button');
+    let cls = 'level-btn';
+    if (state.currentLevel === lvl.code) cls += ' active';
+    if (lvl.code === 'S') cls += ' special';
+    btn.className = cls;
+    // Для S показываем название группы вместо "Специальный"
+    // Для S подпись одинаковая во всех группах; название группы показывает бедж сверху
+    const descText = lvl.code === 'S' ? 'Спец. лексика' : lvl.name;
+    btn.title = lvl.code === 'S' ? 'Специальная лексика: профессиональные выражения группы' : lvl.name;
+    const wm = window.VOCAB_MODE === 'words';
+    btn.innerHTML = `${wm ? ({ '2': 'A1', '3': 'A2', 'P': 'Проф.' }[lvl.code] || lvl.code) : lvl.code}<span class="level-desc">${wm ? '' : descText}</span>`;
+    btn.onclick = () => {
+      state.currentLevel = lvl.code;
+      state.currentTopic = null;
+      state.currentIndex = 0;
+      renderLevelBar();
+      renderTopics();
+      renderStudyArea();
+    };
+    bar.appendChild(btn);
+  });
+}
+
+// ============ Topics ============
+function getTopicsForLevel(level) {
+  const topics = [];
+  const prefix = level + '|';
+  for (const [key, ids] of state.topicIndex) {
+    if (key.startsWith(prefix)) {
+      topics.push({ name: key.slice(prefix.length), count: ids.length });
+    }
+  }
+  // Сортируем по алфавиту (русские названия, затем английские; числа — по значению)
+  topics.sort((a, b) => a.name.localeCompare(b.name, 'ru', { sensitivity: 'base', numeric: true }));
+  if (vocabPosMode()) { const o = VOCAB_POS_ORDER, ix = n => o.indexOf(n) < 0 ? 99 : o.indexOf(n); topics.sort((a, b) => ix(a.name) - ix(b.name)); }
+  return topics;
+}
+
+function renderTopics() {
+  const grid = document.getElementById('topicsGrid');
+  const topics = getTopicsForLevel(state.currentLevel);
+  grid.innerHTML = '';
+  if (topics.length === 0) {
+    grid.innerHTML = '<div class="empty-state" style="grid-column: 1/-1; padding: 1.5rem;">Для уровня ' + state.currentLevel + ' пока нет тем. Добавьте слово, чтобы начать.</div>';
+    return;
+  }
+  topics.forEach(t => {
+    const card = document.createElement('div');
+    card.className = 'topic-card' + (state.currentTopic === t.name ? ' active' : '');
+    card.setAttribute('role', 'button');
+    card.setAttribute('tabindex', '0');
+    card.innerHTML = `
+      <button class="topic-edit-icon" title="Сменить иконку" aria-label="Сменить иконку" data-topic="${escapeHtml(t.name)}">${ic('pencil')}</button>
+      <span class="topic-icon">${topicIconHtml(getTopicIcon(t.name))}</span>
+      <p class="topic-name">${escapeHtml(t.name)}</p>
+      <p class="topic-count">${t.count} ${pluralRu(t.count, 'слово', 'слова', 'слов')}</p>
+    `;
+    // Клик по самой карточке — переход в тему
+    card.onclick = (ev) => {
+      // Если кликнули по кнопке-карандашу — открываем picker, не переключаем тему
+      if (ev.target.closest('.topic-edit-icon')) {
+        ev.stopPropagation();
+        openIconPicker(t.name);
+        return;
+      }
+      state.currentTopic = t.name;
+      state.currentIndex = 0;
+      state.trainingMode = 'topic';
+      renderTopics();
+      renderStudyArea();
+    };
+    // Доступность клавиатурой: Enter = клик
+    card.onkeydown = (ev) => {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        card.click();
+      }
+    };
+    grid.appendChild(card);
+  });
+}
+
+function pluralRu(n, one, few, many) {
+  const m10 = n % 10, m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return one;
+  if (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) return few;
+  return many;
+}
+
+// ============ Study area ============
+function getCurrentWords() {
+  if (state.trainingMode === 'starred') {
+    // Режим тренировки избранного — все избранные слова
+    return [...state.starredIds].map(id => state.wordsById.get(id)).filter(Boolean);
+  }
+  // Режим по теме — используем индекс
+  const ids = state.topicIndex.get(state.currentLevel + '|' + state.currentTopic);
+  if (!ids) return [];
+  return ids.map(id => state.wordsById.get(id)).filter(Boolean);
+}
+
+function _renderStudyAreaBase() {
+  const area = document.getElementById('studyArea');
+
+  // Режим тренировки избранного
+  if (state.trainingMode === 'starred') {
+    const words = getCurrentWords();
+    if (words.length === 0) {
+      area.innerHTML = `
+        <div class="starred-banner">
+          ${ic('star',1)} Тренировка избранного
+          <button class="btn ghost" style="margin-left: auto;" onclick="exitFavorites()">Выйти</button>
+        </div>
+        <div class="empty-state"><p>Избранное пусто.</p></div>`;
+      return;
+    }
+    if (state.currentIndex >= words.length) state.currentIndex = 0;
+    const word = words[state.currentIndex];
+    area.innerHTML = renderWordCard(word, words.length) + `<div class="starred-banner" style="margin-top: 1rem;">${ic('star',1)} Режим тренировки избранного — ${words.length} ${pluralRu(words.length, 'слово', 'слова', 'слов')}
+      <button class="btn ghost" style="margin-left: auto;" onclick="exitFavorites()">Выйти</button>
+    </div>`;
+    return;
+  }
+
+  if (!state.currentTopic) {
+    area.innerHTML = '<div class="empty-state"><p>Выберите тему выше, чтобы начать изучение слов</p></div>';
+    return;
+  }
+  const words = getCurrentWords();
+  if (words.length === 0) {
+    area.innerHTML = '<div class="empty-state"><p>В этой теме пока нет слов. Добавьте новое слово.</p></div>';
+    document.getElementById('editLockBtn').style.display = 'none';
+    return;
+  }
+  if (state.currentIndex >= words.length) state.currentIndex = 0;
+  const word = words[state.currentIndex];
+  area.innerHTML = renderWordCard(word, words.length);
+  const lockBtn = document.getElementById('editLockBtn');
+  if (lockBtn) { lockBtn.style.display = 'inline-block'; updateLockBtn(); }
+  saveLastPosition();
+}
+
+// Формы в hint ("... | look at · look for") — ссылки на карточки
+function hintHtml(word) {
+  return word.hint.split(/( \| | · )/).map(part => {
+    const t = state.words.find(w => w.level === word.level && w.word === part);
+    return t ? `<a class="hint-link" href="#" onclick="event.preventDefault(); event.stopPropagation(); openWordCard(${t.id})">${escapeHtml(part)}</a>` : escapeHtml(part);
+  }).join('');
+}
+
+// hint без списка форм (для компактных списков)
+function shortHint(w) {
+  if (w.hint.includes(' | ')) return w.hint.split(' | ')[0];
+  const first = w.hint.split(' · ')[0];
+  return state.words.some(x => x.level === w.level && x.word === first) ? '' : w.hint;
+}
+
+function openWordCard(id) {
+  const w = state.wordsById.get(id);
+  if (!w || state.editMode) return;
+  try { if (state.isRecording) stopRecord(); } catch (e) {}
+  state.currentLevel = w.level;
+  state.currentTopic = gname(w);
+  state.trainingMode = 'topic';
+  state.currentIndex = (state.topicIndex.get(w.level + '|' + gname(w)) || []).indexOf(id);
+  const fb = document.getElementById('favoritesBtn'); if (fb) fb.classList.remove('primary');
+  renderLevelBar(); renderTopics(); renderStudyArea();
+}
+
+function renderWordCard(word, total) {
+  // Диагностика — если в браузере открыт DevTools, увидите что именно отображается
+  if (window.VOCAB_DEBUG) console.log('Rendering card:', word);
+  const starBtn = `<button class="star-btn ${word.starred ? 'starred' : ''}" onclick="event.stopPropagation(); toggleStar(${word.id})" title="${word.starred ? 'Убрать из избранного' : 'Добавить в избранное'}">
+    ${word.starred ? ic('star',1) : ic('star')}
+  </button>`;
+  // Сохраняем id текущего слова для inline-редактирования
+  state.currentWordId = word.id;
+
+  // Блок примера — показывается только если есть example ИЛИ нужен placeholder
+  const exampleBlock = `
+    <div class="example-block" id="exampleBlock">
+      <div class="example-text editable" data-field="example" onclick="startEdit('example')">
+        ${word.example ? escapeHtml(word.example) : '<span style="color:var(--text-soft);font-style:italic;">+ добавить пример</span>'}
+      </div>
+      ${word.example ? `
+        <div class="example-translation editable ${word.exampleTranslation ? '' : 'empty'} ${(!state.showTranslation && word.exampleTranslation) ? 'hidden' : ''}" data-field="exampleTranslation" onclick="onExampleTranslationClick(event)">
+          ${word.exampleTranslation ? escapeHtml(word.exampleTranslation) : '+ добавить перевод примера'}
+        </div>
+        <div class="example-controls">
+          <button class="icon-btn speak-btn" onclick="speakExampleCurrent(0.9, event)" title="Произнести пример">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          </button>
+          <button class="icon-btn speak-btn" onclick="speakExampleCurrent(0.6, event)" title="Медленнее">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </button>
+          <button class="icon-btn" id="recordExampleBtn" onclick="toggleRecordExampleCurrent()" title="Записать произношение примера">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          </button>
+        </div>
+        <div class="feedback" id="feedbackExample" style="margin-top:6px;"></div>
+        <div class="recorded-audio" id="recordedAudioExample"></div>
+      ` : ''}
+    </div>
+  `;
+
+  return `
+    <div class="mode-toggle">
+      <button class="${state.showTranslation ? 'active' : ''}" onclick="toggleMode(true)">Показывать перевод</button>
+      <button class="${!state.showTranslation ? 'active' : ''}" onclick="toggleMode(false)">Скрыть перевод</button>
+    </div>
+    <div class="card-meta">
+      <span class="card-meta-badge level" data-field="level" onclick="if(state.editMode) startEdit('level')" title="Изменить уровень">${escapeHtml(word.level)}</span>
+      <span class="card-meta-badge" data-field="topic" onclick="if(state.editMode) startEdit('topic')" title="Изменить тему"><svg class="meta-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg> ${escapeHtml(word.topic)}</span>
+    </div>
+    <div class="word-display" id="wordDisplay">
+      ${starBtn}
+      <h2 class="word-main editable" data-field="word" onclick="startEdit('word')">${escapeHtml(word.word)}</h2>
+      ${word.hint ? `<p class="word-hint editable" data-field="hint" onclick="startEdit('hint')">${hintHtml(word)}</p>` : `<p class="word-hint editable" data-field="hint" onclick="startEdit('hint')" style="color:var(--text-soft);font-style:italic;">+ подсказка</p>`}
+      <div style="display:flex;align-items:center;justify-content:center;gap:6px">
+        <p class="word-transcription editable" data-field="ipa" onclick="startEdit('ipa')" style="margin:0">${escapeHtml(word.ipa || '') || '<span style="color:var(--text-soft);font-style:italic;">+ транскрипция</span>'}</p>
+        <button onclick="fetchIpa(${word.id})" id="fetchIpaBtn" title="Подтянуть транскрипцию из словаря" style="
+          background:none;border:1px solid var(--border);border-radius:6px;
+          padding:2px 7px;font-size:11px;cursor:pointer;color:var(--text-muted);
+          font-family:inherit;white-space:nowrap;flex-shrink:0;
+          transition:all 0.15s;
+        ">IPA ${ic('down')}</button>
+      </div>
+      <p class="word-translation editable ${state.showTranslation ? '' : 'hidden'}" data-field="translation" onclick="onTranslationClick(event)">${escapeHtml(word.translation)}</p>
+    </div>
+    <div class="controls">
+      <button class="icon-btn speak-btn" onclick="speakCurrent(0.9, event)" title="Произнести">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+      </button>
+      <button class="icon-btn speak-btn" onclick="speakCurrent(0.6, event)" title="Медленнее">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </button>
+      <button class="icon-btn" id="recordBtn" onclick="toggleRecordCurrent()" title="Записать произношение слова">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+      </button>
+    </div>
+    <div class="hint">Нажмите микрофон и произнесите — система проверит произношение</div>
+    <div class="feedback" id="feedback"></div>
+    <div class="recorded-audio" id="recordedAudio"></div>
+    ${exampleBlock}
+    ${state.editMode ? '<div class="edit-hint">Кликните по любому полю, чтобы отредактировать</div>' : ''}
+    <div class="nav-controls">
+      <button class="btn" onclick="prevWord()">${ic('left')} Назад</button>
+      <div class="progress">${state.currentIndex + 1} / ${total}</div>
+      <button class="btn primary" onclick="nextWord()">Далее ${ic('right')}</button>
+    </div>
+  `;
+}
+
+// Обработчики, которые всегда берут актуальное слово из state по id
+function speakCurrent(rate, event) {
+  const w = state.wordsById.get(state.currentWordId);
+  if (w) speak(w.word, rate, event ? event.currentTarget : null, /жив(ой|ая|ое|ые)|прямой эфир/i.test(w.translation));
+}
+function speakExampleCurrent(rate, event) {
+  const w = state.wordsById.get(state.currentWordId);
+  if (w && w.example) speak(w.example, rate || 0.9, event ? event.currentTarget : null);
+}
+function toggleRecordCurrent() {
+  const w = state.wordsById.get(state.currentWordId);
+  if (w) toggleRecord(w.word, 'word');
+}
+function toggleRecordExampleCurrent() {
+  const w = state.wordsById.get(state.currentWordId);
+  if (w && w.example) toggleRecord(w.example, 'example');
+}
+// Клик по переводу — сначала раскрываем (если скрыт), потом разрешаем редактировать
+// Клик по размытому переводу предложения открывает его; по открытому — редактирование (как у перевода слова)
+function onExampleTranslationClick(event) {
+  const el = event.currentTarget;
+  if (el.classList.contains('hidden')) {
+    el.classList.remove('hidden');
+    return;
+  }
+  startEdit('exampleTranslation');
+}
+
+function onTranslationClick(event) {
+  const el = event.currentTarget;
+  if (el.classList.contains('hidden')) {
+    el.classList.remove('hidden');
+    return;
+  }
+  if (!state.editMode) return;
+  startEdit('translation');
+}
+
+// === Inline editing ===
+function toggleEditMode() {
+  if (state.editMode) {
+    // Выходим из режима редактирования — предлагаем сохранить если есть несохранённые изменения
+    if (state.pendingEdits && Object.keys(state.pendingEdits).length > 0) {
+      const ok = confirm('Есть несохранённые изменения. Сохранить перед выходом?');
+      if (ok) { saveCardEdits(); return; }
+      else { state.pendingEdits = {}; }
+    }
+  } else {
+    // Входим в режим редактирования — инициализируем буфер изменений
+    state.pendingEdits = {};
+  }
+  state.editMode = !state.editMode;
+  updateLockBtn();
+  renderStudyArea();
+}
+
+function updateLockBtn() {
+  const btn = document.getElementById('editLockBtn');
+  const saveBtn = document.getElementById('saveCardBtn');
+  if (!btn) return;
+  btn.innerHTML = ic(state.editMode ? 'unlock' : 'lock') + (state.editMode ? ' Закрыть' : ' Редактировать');
+  btn.style.color = state.editMode ? 'var(--text-soft)' : 'var(--text-soft)';
+  btn.style.opacity = state.editMode ? '0.7' : '0.5';
+  btn.style.borderColor = state.editMode ? 'var(--border)' : 'var(--border)';
+  btn.title = state.editMode ? 'Закрыть режим редактирования' : 'Редактирование заблокировано — нажмите чтобы включить';
+  if (saveBtn) saveBtn.style.display = state.editMode ? 'inline-block' : 'none';
+}
+
+// Сохраняет все накопленные изменения карточки в IndexedDB одним кликом
+async function saveCardEdits() {
+  const w = state.wordsById.get(state.currentWordId);
+  if (!w) return;
+  // Собираем текущие значения всех открытых полей (если пользователь не нажал Enter)
+  const fields = ['word','translation','ipa','hint','example','exampleTranslation','level','topic'];
+  for (const field of fields) {
+    const el = document.querySelector(`[data-field="${field}"]`);
+    if (!el || !el.classList.contains('editing')) continue;
+    if (!state.pendingEdits) state.pendingEdits = {};
+    if (field === 'topic') {
+      const select = el.querySelector('select');
+      if (select && select.value === '__new__') {
+        const newInput = el.querySelector('.new-topic-input');
+        const newTopic = (newInput && newInput.value.trim()) || '';
+        if (!newTopic) { alert('Укажите название новой темы'); return; }
+        state.pendingEdits[field] = newTopic;
+      } else {
+        state.pendingEdits[field] = (select && select.value) || '';
+      }
+    } else if (field === 'level') {
+      const select = el.querySelector('select');
+      state.pendingEdits[field] = (select && select.value) || '';
+    } else {
+      const input = el.querySelector('.edit-input');
+      if (input) state.pendingEdits[field] = input.value.trim();
+    }
+  }
+  if (!state.pendingEdits || Object.keys(state.pendingEdits).length === 0) {
+    // Ничего не менялось — просто выходим из режима
+    state.editMode = false;
+    updateLockBtn();
+    renderStudyArea();
+    return;
+  }
+  // Применяем все накопленные изменения
+  const pending = { ...state.pendingEdits };
+  for (const [field, newValue] of Object.entries(pending)) {
+    if ((field === 'word' || field === 'translation') && !newValue) {
+      alert(field === 'word' ? 'Слово не может быть пустым' : 'Перевод не может быть пустым');
+      return;
+    }
+    // Обновляем индексы если меняется level/topic
+    if (field === 'level' || field === 'topic') {
+      const oldKey = w.level + '|' + gname(w);
+      const newLevel = field === 'level' ? newValue : w.level;
+      const newTopic = field === 'topic' ? newValue : w.topic;
+      const newKey = newLevel + '|' + newTopic;
+      if (oldKey !== newKey) {
+        const oldArr = state.topicIndex.get(oldKey);
+        if (oldArr) {
+          const i = oldArr.indexOf(w.id);
+          if (i >= 0) oldArr.splice(i, 1);
+          if (oldArr.length === 0) state.topicIndex.delete(oldKey);
+        }
+        if (!state.topicIndex.has(newKey)) state.topicIndex.set(newKey, []);
+        state.topicIndex.get(newKey).push(w.id);
+        if (state.currentLevel === w.level) state.currentLevel = newLevel;
+        if (state.currentTopic === w.topic) state.currentTopic = newTopic;
+      }
+    }
+    w[field] = newValue;
+  }
+  try {
+    await dbBulkPut([w]);
+    backupToLocalStorage();
+    state.pendingEdits = {};
+    state.editMode = false;
+    updateLockBtn();
+    renderLevelBar();
+    renderTopics();
+    renderStudyArea();
+    // Короткая визуальная индикация успеха
+    const saveBtn = document.getElementById('saveCardBtn');
+    if (saveBtn) {
+      saveBtn.innerHTML = ic('check') + ' Сохранено';
+      setTimeout(() => { saveBtn.style.display = 'none'; saveBtn.innerHTML = ic('save') + ' Сохранить'; }, 1000);
+    }
+  } catch(e) {
+    alert('Ошибка сохранения: ' + e.message);
+  }
+}
+
+function startEdit(field) {
+  if (field === 'topic' && vocabPosMode()) { alert('Тему можно менять в режиме «По темам»'); return; }
+  if (!state.editMode) return;
+  const w = state.wordsById.get(state.currentWordId);
+  if (!w) return;
+  const el = document.querySelector(`[data-field="${field}"]`);
+  if (!el) return;
+  if (el.classList.contains('editing')) return; // уже редактируется
+
+  el.classList.add('editing');
+  const currentValue = w[field] || '';
+  const inputClass = field + '-input';
+  const placeholder = {
+    word: 'Слово на английском',
+    ipa: 'Транскрипция IPA',
+    hint: 'Подсказка (n / adj / phrase, ...)',
+    translation: 'Перевод',
+    example: 'Пример использования',
+    exampleTranslation: 'Перевод примера',
+    level: 'Уровень',
+    topic: 'Тема'
+  }[field] || '';
+
+  let inputEl;
+  if (field === 'level') {
+    // Выпадашка с фиксированными уровнями
+    const options = LEVELS.map(l => `<option value="${l.code}" ${l.code === currentValue ? 'selected' : ''}>${l.code} — ${l.name}</option>`).join('');
+    inputEl = `<select class="edit-input ${inputClass}" aria-label="${placeholder}">${options}</select>`;
+  } else if (field === 'topic') {
+    // Все темы всех уровней + пункт "новая тема"
+    const allTopics = [...new Set(state.words.map(x => x.topic))].sort();
+    const options = allTopics.map(t => `<option value="${escapeHtml(t)}" ${t === currentValue ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('');
+    inputEl = `
+      <select class="edit-input ${inputClass}" onchange="onTopicSelectChange(event)" aria-label="${placeholder}">
+        ${options}
+        <option value="__new__">+ новая тема...</option>
+      </select>
+      <input type="text" class="edit-input ${inputClass} new-topic-input" placeholder="Название новой темы" style="display:none; margin-top: 6px;" aria-label="Название новой темы">
+    `;
+  } else if (field === 'example' || field === 'exampleTranslation') {
+    inputEl = `<textarea class="edit-input ${inputClass}" rows="2" placeholder="${placeholder}" aria-label="${placeholder}"></textarea>`;
+  } else {
+    inputEl = `<input type="text" class="edit-input ${inputClass}" placeholder="${placeholder}" aria-label="${placeholder}">`;
+  }
+
+  // Кнопки «Сохранить/Отмена» у полей убраны — используется глобальная кнопка 💾 Сохранить.
+  // Enter — принять значение поля, Escape — отменить, клик вне поля — принять.
+  el.innerHTML = `${inputEl}`;
+  const input = el.querySelector('.edit-input');
+  if (input.tagName !== 'SELECT') {
+    input.value = currentValue;
+  }
+  input.focus();
+  if (input.tagName === 'INPUT' && input.type === 'text') input.select();
+
+  input.addEventListener('keydown', (ev) => {
+    const multiline = (field === 'example' || field === 'exampleTranslation');
+    if (ev.key === 'Enter' && !ev.shiftKey && !multiline) {
+      ev.preventDefault();
+      saveEdit(field);
+    } else if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) {
+      ev.preventDefault();
+      saveEdit(field);
+    } else if (ev.key === 'Escape') {
+      ev.preventDefault();
+      cancelEdit(field);
+    }
+  });
+
+  // blur как запасной вариант для мобильных / select
+  input.addEventListener('blur', (ev) => {
+    if (input.tagName === 'SELECT') {
+      setTimeout(() => {
+        const el2 = document.querySelector(`[data-field="${field}"]`);
+        if (el2 && el2.classList.contains('editing')) {
+          el2._savingByBlur = true;
+          saveEdit(field);
+          setTimeout(() => { el2._savingByBlur = false; }, 50);
+        }
+      }, 200);
+    }
+  });
+}
+
+// Глобальный обработчик клика вне редактируемого поля.
+// Надёжнее чем blur — срабатывает при клике на любой нефокусируемый элемент.
+document.addEventListener('mousedown', (ev) => {
+  if (!state.editMode) return;
+  const editing = document.querySelector('.editable.editing');
+  if (!editing) return;
+  // Клик внутри поля — не трогаем
+  if (editing.contains(ev.target)) return;
+  // Клик на кнопку 💾 Сохранить — не перехватываем
+  const saveCardBtn = document.getElementById('saveCardBtn');
+  if (saveCardBtn && saveCardBtn.contains(ev.target)) return;
+  // Клик вне — принимаем значение (если blur уже не обрабатывает)
+  const field = editing.dataset.field;
+  if (field && !editing._savingByBlur) saveEdit(field);
+});
+
+// Обработчик выбора "новая тема" в select
+function onTopicSelectChange(event) {
+  const select = event.target;
+  const parent = select.closest('[data-field="topic"]');
+  if (!parent) return;
+  const newInput = parent.querySelector('.new-topic-input');
+  if (!newInput) return;
+  if (select.value === '__new__') {
+    newInput.style.display = 'block';
+    newInput.focus();
+  } else {
+    newInput.style.display = 'none';
+    newInput.value = '';
+  }
+}
+
+function cancelEdit(field) {
+  renderStudyArea();
+}
+
+async function saveEdit(field) {
+  const w = state.wordsById.get(state.currentWordId);
+  if (!w) return;
+  const el = document.querySelector(`[data-field="${field}"]`);
+  if (!el) return;
+  // В режиме редактирования — накапливаем изменения в буфере, не пишем в DB сразу
+  if (state.editMode) {
+    let newValue;
+    if (field === 'topic') {
+      const select = el.querySelector('select');
+      if (select && select.value === '__new__') {
+        const newInput = el.querySelector('.new-topic-input');
+        newValue = (newInput && newInput.value.trim()) || '';
+        if (!newValue) { alert('Укажите название новой темы'); return; }
+      } else {
+        newValue = (select && select.value) || '';
+      }
+    } else if (field === 'level') {
+      const select = el.querySelector('select');
+      newValue = (select && select.value) || '';
+    } else {
+      const input = el.querySelector('.edit-input');
+      if (!input) return;
+      newValue = input.value.trim();
+    }
+    if ((field === 'word' || field === 'translation') && !newValue) {
+      alert(field === 'word' ? 'Слово не может быть пустым' : 'Перевод не может быть пустым');
+      return;
+    }
+    if (!state.pendingEdits) state.pendingEdits = {};
+    state.pendingEdits[field] = newValue;
+    // Обновляем отображение поля без перерисовки всей карточки
+    w[field] = newValue;
+    el.classList.remove('editing');
+    // Если добавлен первый пример — нужно перерисовать карточку,
+    // чтобы появились кнопки озвучки/записи и поле exampleTranslation
+    if (field === 'example') {
+      renderStudyArea();
+      return;
+    }
+    el.innerHTML = escapeHtml(newValue);
+    return;
+  }
+
+  let newValue;
+  if (field === 'topic') {
+    const select = el.querySelector('select');
+    if (select && select.value === '__new__') {
+      const newInput = el.querySelector('.new-topic-input');
+      newValue = (newInput && newInput.value.trim()) || '';
+      if (!newValue) {
+        alert('Укажите название новой темы или выберите существующую');
+        return;
+      }
+    } else {
+      newValue = (select && select.value) || '';
+    }
+  } else if (field === 'level') {
+    const select = el.querySelector('select');
+    newValue = (select && select.value) || '';
+  } else {
+    const input = el.querySelector('.edit-input');
+    if (!input) return;
+    newValue = input.value.trim();
+  }
+
+  // Валидация: слово, перевод, уровень, тема не могут быть пустыми
+  if ((field === 'word' || field === 'translation') && !newValue) {
+    alert(field === 'word' ? 'Слово не может быть пустым' : 'Перевод не может быть пустым');
+    return;
+  }
+  if ((field === 'level' || field === 'topic') && !newValue) {
+    alert('Значение не может быть пустым');
+    return;
+  }
+
+  if (newValue === (w[field] || '')) {
+    renderStudyArea();
+    return;
+  }
+
+  // Для level/topic — нужно обновить индексы
+  if (field === 'level' || field === 'topic') {
+    const oldKey = w.level + '|' + gname(w);
+    const newLevel = field === 'level' ? newValue : w.level;
+    const newTopic = field === 'topic' ? newValue : w.topic;
+    const newKey = newLevel + '|' + newTopic;
+    // Убираем из старого ключа
+    const oldArr = state.topicIndex.get(oldKey);
+    if (oldArr) {
+      const i = oldArr.indexOf(w.id);
+      if (i >= 0) oldArr.splice(i, 1);
+      if (oldArr.length === 0) state.topicIndex.delete(oldKey);
+    }
+    // Добавляем в новый
+    if (!state.topicIndex.has(newKey)) state.topicIndex.set(newKey, []);
+    state.topicIndex.get(newKey).push(w.id);
+    // Обновляем текущий контекст, чтобы пользователь остался "в той же карточке"
+    if (state.currentLevel === w.level) state.currentLevel = newLevel;
+    if (state.currentTopic === w.topic) state.currentTopic = newTopic;
+  }
+
+  w[field] = newValue;
+
+  try {
+    await dbBulkPut([w]);
+  } catch(e) {
+    alert('Ошибка сохранения: ' + e.message);
+    return;
+  }
+
+  // Если менялся level/topic — уровень-бар и сетка тем тоже изменились
+  if (field === 'level' || field === 'topic') {
+    renderLevelBar();
+    renderTopics();
+  }
+
+  renderStudyArea();
+}
+
+function toggleMode(show) {
+  state.showTranslation = show;
+  renderStudyArea();
+}
+
+function prevWord() {
+  const words = getCurrentWords();
+  state.currentIndex = (state.currentIndex - 1 + words.length) % words.length;
+  renderStudyArea();
+}
+function nextWord() {
+  const words = getCurrentWords();
+  state.currentIndex = (state.currentIndex + 1) % words.length;
+  renderStudyArea();
+}
+
+// ============ Fetch IPA from Free Dictionary API ============
+async function fetchIpa(wordId) {
+  const w = state.wordsById.get(wordId);
+  if (!w) return;
+
+  const btn = document.getElementById('fetchIpaBtn');
+  if (btn) { btn.textContent = '...'; btn.disabled = true; }
+
+  // Очищаем вхождение: убираем скобки, спецсимволы, берём только слова
+  const rawWords = w.word
+    .replace(/\(.*?\)/g, '')       // убрать (hint)
+    .replace(/[^a-zA-Z\s\'\-]/g, ' ')  // оставить буквы, апостроф, дефис
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+
+  async function getIpaForWord(token) {
+    try {
+      const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(token.toLowerCase())}`);
+      if (!res.ok) return null;
+      const data = await res.json();
+      const uk = britishIpa(data);
+      if (uk) return uk.replace(/^\/|\/$/g, '');
+    } catch (e) {}
+    return null;
+  }
+
+  try {
+    const parts = await Promise.all(rawWords.map(getIpaForWord));
+    const found = parts.filter(Boolean);
+
+    if (found.length === 0) throw new Error('no IPA found');
+
+    // Склеиваем через пробел и оборачиваем в слэши
+    const ipa = '/' + found.join(' ') + '/';
+
+    w.ipa = ipa;
+    await saveWord(w);
+    renderStudyArea();
+
+  } catch (e) {
+    if (btn) {
+      btn.innerHTML = ic('x');
+      btn.style.color = 'var(--danger, #e53)';
+      btn.title = 'Не найдено для: ' + w.word;
+      setTimeout(() => {
+        btn.innerHTML = 'IPA ' + ic('down');
+        btn.style.color = '';
+        btn.disabled = false;
+        btn.title = 'Подтянуть транскрипцию из словаря';
+      }, 2000);
+    }
+  }
+}
+
+
+function saveLastPosition() {
+  if (!state.currentTopic) return;
+  localStorage.setItem('fy_vocab_last_pos', JSON.stringify({
+    level: state.currentLevel,
+    topic: state.currentTopic,
+    index: state.currentIndex
+  }));
+}
+
+function restoreLastPosition() {
+  try {
+    const raw = localStorage.getItem('fy_vocab_last_pos');
+    if (!raw) return false;
+    const { level: rawLevel, topic, index } = JSON.parse(raw);
+    const level = normLevel(rawLevel);
+    // Проверяем что уровень и тема существуют
+    const ids = state.topicIndex.get(level + '|' + topic);
+    if (!ids || ids.length === 0) return false;
+    state.currentLevel = level;
+    state.currentTopic = topic;
+    state.currentIndex = Math.min(index, ids.length - 1);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+// ============ Recording + Pronunciation check ============
+async function getMicStream() {
+  // Возвращаем существующий поток, если он ещё активен
+  if (state.micStream && state.micStream.active) {
+    const tracks = state.micStream.getAudioTracks();
+    if (tracks.length > 0 && tracks[0].readyState === 'live') {
+      return state.micStream;
+    }
+  }
+  // Иначе запрашиваем заново (первый раз или если пользователь отозвал доступ)
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  state.micStream = stream;
+  return stream;
+}
+
+async function toggleRecord(targetWord, context) {
+  context = context || 'word';
+  state.recordContext = context;
+  const btnId = context === 'example' ? 'recordExampleBtn' : 'recordBtn';
+  const feedbackId = context === 'example' ? 'feedbackExample' : 'feedback';
+  const audioId = context === 'example' ? 'recordedAudioExample' : 'recordedAudio';
+
+  if (state.isRecording) {
+    stopRecord();
+    return;
+  }
+  // Распознавание речи для проверки произношения
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    showFeedback('Ваш браузер не поддерживает распознавание речи. Работает в Chrome, Edge, Safari.', 'incorrect', null, feedbackId);
+    return;
+  }
+
+  // Очищаем предыдущую запись из памяти
+  if (state.lastRecordingUrl) {
+    URL.revokeObjectURL(state.lastRecordingUrl);
+    state.lastRecordingUrl = null;
+  }
+  const audioEl = document.getElementById(audioId);
+  if (audioEl) audioEl.innerHTML = '';
+
+  // Сначала инициализируем распознавание — микрофон стартует только в onstart
+  const recognition = new SpeechRecognition();
+
+  // Синхронизируем язык STT с выбранным голосом TTS (en-GB, en-AU и т.д.)
+  recognition.lang = state.selectedVoice ? state.selectedVoice.lang : 'en-GB';
+  recognition.interimResults = true;   // показываем что слышим в реальном времени
+  recognition.maxAlternatives = 3;
+  recognition.continuous = false;
+
+  state.recognition = recognition;
+  const msgPrefix = context === 'example' ? 'Скажите предложение' : 'Говорите';
+
+  // Счётчик авто-повторов при тишине
+  let noSpeechRetries = 0;
+  const MAX_NO_SPEECH_RETRIES = 1;
+
+  // Таймаут: если нет результата за 9 секунд — останавливаем
+  let recordTimeout = null;
+  function startRecordTimeout() {
+    clearTimeout(recordTimeout);
+    recordTimeout = setTimeout(() => {
+      showFeedback('Время вышло — не услышал ничего. Попробуйте ещё раз.', 'incorrect', null, feedbackId);
+      stopRecord();
+    }, 9000);
+  }
+
+  // Микрофон и запись включаются только когда распознавание реально готово
+  recognition.onstart = async () => {
+    let stream;
+    try {
+      stream = await getMicStream();
+    } catch(e) {
+      showFeedback('Не удалось получить доступ к микрофону: ' + e.message, 'incorrect', null, feedbackId);
+      stopRecord();
+      return;
+    }
+    try {
+      state.mediaRecorder = new MediaRecorder(stream);
+      state.recordedChunks = [];
+      state.mediaRecorder.ondataavailable = e => {
+        if (e.data.size > 0) state.recordedChunks.push(e.data);
+      };
+      state.mediaRecorder.onstop = () => {
+        const blob = new Blob(state.recordedChunks, { type: 'audio/webm' });
+        const url = URL.createObjectURL(blob);
+        state.lastRecordingUrl = url;
+        const el = document.getElementById(audioId);
+        if (el) el.innerHTML = `<audio controls src="${url}"></audio>`;
+      };
+      state.mediaRecorder.start();
+    } catch(e) {
+      showFeedback('Ошибка записи: ' + e.message, 'incorrect', null, feedbackId);
+      stopRecord();
+      return;
+    }
+    // Теперь кнопка горит красным — микрофон реально активен
+    state.isRecording = true;
+    const btn = document.getElementById(btnId);
+    if (btn) btn.classList.add('recording');
+    showFeedback(msgPrefix + ': "' + targetWord + '"...', 'info', null, feedbackId);
+    startRecordTimeout();
+  };
+
+  // Показываем нейтральное сообщение пока идёт инициализация
+  showFeedback('Подготовка...', 'info', null, feedbackId);
+
+  recognition.onresult = (event) => {
+    clearTimeout(recordTimeout); // есть результат — сбрасываем таймаут
+
+    // Собираем промежуточные и финальные результаты
+    let interimTranscript = '';
+    let finalTranscript = '';
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      const t = event.results[i][0].transcript;
+      if (event.results[i].isFinal) {
+        finalTranscript += t;
+      } else {
+        interimTranscript += t;
+      }
+    }
+
+    // Показываем что слышим прямо сейчас (промежуточный результат)
+    if (interimTranscript && !finalTranscript) {
+      showFeedback(`${ic('mic')} Слышу: "${escapeHtml(interimTranscript.trim())}"…`, 'info', null, feedbackId);
+      return;
+    }
+
+    // Финальный результат — собираем все альтернативы и проверяем
+    if (finalTranscript || event.results[event.results.length - 1].isFinal) {
+      const lastResult = event.results[event.results.length - 1];
+      const alternatives = [];
+      for (let i = 0; i < lastResult.length; i++) {
+        alternatives.push(lastResult[i].transcript.trim().toLowerCase());
+      }
+      checkPronunciation(targetWord, alternatives, feedbackId);
+    }
+  };
+
+  recognition.onerror = (event) => {
+    clearTimeout(recordTimeout);
+    if (event.error === 'aborted') {
+      // Ничего не показываем — это не ошибка
+    } else if (event.error === 'no-speech') {
+      if (noSpeechRetries < MAX_NO_SPEECH_RETRIES) {
+        noSpeechRetries++;
+        showFeedback('Не услышал. Говорите чуть громче…', 'info', null, feedbackId);
+        // recognition.onend перезапустит через restart флаг
+        state._sttRetry = true;
+      } else {
+        showFeedback('Не услышал ничего. Попробуйте ещё раз.', 'incorrect', null, feedbackId);
+        stopRecord();
+      }
+    } else if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+      showFeedback('Доступ к микрофону запрещён. Разрешите доступ в настройках браузера.', 'incorrect', null, feedbackId);
+      stopRecord();
+    } else if (event.error === 'audio-capture') {
+      showFeedback('Микрофон не найден или недоступен.', 'incorrect', null, feedbackId);
+      stopRecord();
+    } else if (event.error === 'network') {
+      showFeedback('Нет интернета. Распознавание речи требует подключения к сети.', 'incorrect', null, feedbackId);
+      stopRecord();
+    } else {
+      showFeedback('Ошибка: ' + event.error, 'incorrect', null, feedbackId);
+      stopRecord();
+    }
+  };
+
+  recognition.onend = () => {
+    // Авто-повтор при тишине (одна попытка)
+    if (state._sttRetry && state.isRecording) {
+      state._sttRetry = false;
+      try {
+        recognition.start();
+        startRecordTimeout();
+        return;
+      } catch(e) {}
+    }
+    state._sttRetry = false;
+    clearTimeout(recordTimeout);
+    stopRecord();
+  };
+
+  try {
+    recognition.start();
+  } catch(e) {
+    showFeedback('Подождите секунду и попробуйте снова.', 'info', null, feedbackId);
+    stopRecord();
+  }
+}
+
+function stopRecord() {
+  if (!state.isRecording && !state.recognition && (!state.mediaRecorder || state.mediaRecorder.state === 'inactive')) {
+    return;
+  }
+  state.isRecording = false;
+  state._sttRetry = false;
+  // Снимаем подсветку с обеих кнопок (если был контекст примера или слова)
+  ['recordBtn', 'recordExampleBtn'].forEach(id => {
+    const b = document.getElementById(id);
+    if (b) b.classList.remove('recording');
+  });
+  if (state.recognition) {
+    try {
+      state.recognition.onend = null;
+      state.recognition.onerror = null;
+      state.recognition.stop();
+    } catch(e) {}
+    state.recognition = null;
+  }
+  if (state.mediaRecorder && state.mediaRecorder.state !== 'inactive') {
+    try { state.mediaRecorder.stop(); } catch(e) {}
+  }
+  // Освобождаем микрофон сразу после записи, а не только при закрытии вкладки
+  if (state.micStream) {
+    state.micStream.getTracks().forEach(t => t.stop());
+    state.micStream = null;
+  }
+}
+
+// Страховка: освобождаем ресурсы при закрытии вкладки
+window.addEventListener('beforeunload', () => {
+  if (state.micStream) {
+    state.micStream.getTracks().forEach(t => t.stop());
+  }
+  if (state.lastRecordingUrl) {
+    URL.revokeObjectURL(state.lastRecordingUrl);
+  }
+  if (speechSynthesis) {
+    speechSynthesis.cancel();
+  }
+});
+
+// Alias tables loaded from aliases.js
+
+
+// Нормализация строки для сравнения: нижний регистр, убираем пунктуацию
+function normalizeForMatch(s) {
+  return s.toLowerCase().replace(/-/g, ' ').replace(/[.,!?;:'"()]/g, '').replace(/\s+/g, ' ').trim();
+}
+
+// Нормализует строку ещё и по BR/US: заменяет каждое слово на US-вариант (если есть)
+// Применяется к обеим сторонам сравнения, поэтому armoury === armory
+// normalizeSpelling — только BR/US замены (безопасно для любого слова)
+function normalizeSpelling(s) {
+  return normalizeForMatch(s)
+    .split(' ')
+    .map(w => BR_US_SPELLINGS[w] || w)
+    .join(' ');
+}
+
+// Строим контекстную таблицу STT-замен: включаем пару только если каноническое
+// слово реально присутствует в цели. Так stars→tsars работает когда тренируем
+// "tsars", но НЕ ломает тренировку слова "star".
+function buildCtxNorm(targetNorm) {
+  const ctx = {};
+  for (const [sttWord, canonical] of Object.entries(STT_SOUND_NORM)) {
+    const re = new RegExp('\\b' + canonical + 's?\\b');
+    if (re.test(targetNorm)) ctx[sttWord] = canonical;
+  }
+  return ctx;
+}
+
+// normalizeSpelling с дополнительными контекстными заменами
+function normalizeSpellingCtx(s, ctxNorm) {
+  return normalizeForMatch(s)
+    .split(' ')
+    .map(w => BR_US_SPELLINGS[w] || ctxNorm[w] || w)
+    .join(' ');
+}
+
+// Автогенерация фонетических алиасов для топонимов, которых нет в ручном словаре.
+// Применяет типичные замены, которые делает en-US STT при русских транслитерациях.
+function generateRuToponymAliases(word) {
+  const w = normalizeForMatch(word);
+  const variants = new Set();
+
+  const rules = [
+    [/yu/g,    'you'],  [/you/g,   'yu'],
+    [/ya/g,    'ja'],   [/ja/g,    'ya'],
+    [/zh/g,    'j'],    [/j(?!r)/g,'zh'],
+    [/kh/g,    'h'],    [/\bh/g,   'kh'],
+    [/ts/g,    'c'],
+    [/sky$/g,  'ski'],  [/ski$/g,  'sky'],
+    [/iy\b/g,  'y'],    [/\by\b/g, 'iy'],
+    [/ev\b/g,  'ef'],   [/ef\b/g,  'ev'],
+    [/ov\b/g,  'of'],   [/of\b/g,  'ov'],
+    [/sk\b/g,  'sc'],   [/sc\b/g,  'sk'],
+    [/grad\b/g,'grod'], [/grod\b/g,'grad'],
+    [/burg\b/g,'berg'], [/berg\b/g,'burg'],
+    [/vsk\b/g, 'fsk'],
+  ];
+
+  for (const [from, to] of rules) {
+    const variant = w.replace(from, to).replace(/\s+/g, ' ').trim();
+    if (variant && variant !== w) variants.add(variant);
+  }
+
+  return [...variants];
+}
+
+// Получить все алиасы для слова: топонимы + звуковые замены + автогенерация
+function getAliasesForWord(word) {
+  const norm = normalizeForMatch(word);
+  const toponymAliases = TOPONYM_ALIASES[norm] || [];
+  const soundAliases   = SOUND_ALIASES[norm]   || [];
+  const autoAliases    = generateRuToponymAliases(norm);
+  // Также добавляем US-вариант написания каждого слова в предложении
+  const usSpelled = normalizeSpelling(norm);
+  const usVariants = usSpelled !== norm ? [usSpelled] : [];
+  return [...new Set([...toponymAliases, ...soundAliases, ...autoAliases, ...usVariants])];
+}
+
+function checkPronunciation(target, alternatives, feedbackId) {
+  // Базовая нормализация цели (BR/US)
+  const targetNorm = normalizeSpelling(target);
+  // Контекстная таблица STT-замен: stars→tsars только если в цели есть tsars
+  const ctxNorm = buildCtxNorm(targetNorm);
+  // Нормализуем распознанное с учётом контекста
+  const cleaned = alternatives.map(a => normalizeSpellingCtx(a, ctxNorm));
+
+  // 1. Точное совпадение (после нормализации орфографии)
+  if (cleaned.some(a => a === targetNorm)) {
+    showFeedback(ic('check') + ' Отлично! Произношение правильное.', 'correct', null, feedbackId);
+    return;
+  }
+
+  // 2. Совпадение по фонетическому алиасу (ручной словарь + звуковые замены + автогенерация)
+  const aliases = getAliasesForWord(target);
+  const aliasMatch = cleaned.find(a => aliases.includes(a));
+
+
+
+  if (aliasMatch) {
+    showFeedback(`${ic('check')} Отлично! Принятое произношение: "${escapeHtml(aliasMatch)}"`, 'correct',
+      `Топоним распознан корректно.`, feedbackId);
+    return;
+  }
+
+  // 3. Fuzzy match — порог адаптируется под длину фразы
+  // Для длинных предложений порог снижается: одно неточное слово из 10 не провал
+  const best = cleaned.reduce((acc, a) => {
+    const sim = similarity(targetNorm, a);
+    return sim > acc.sim ? { text: a, sim } : acc;
+  }, { text: '', sim: 0 });
+
+  const wordCount = targetNorm.split(' ').length;
+  const highThreshold = wordCount > 3 ? Math.max(0.72, 0.9 - wordCount * 0.025) : 0.9;
+  const midThreshold  = wordCount > 3 ? Math.max(0.50, 0.6 - wordCount * 0.02)  : 0.6;
+
+  if (best.sim >= highThreshold) {
+    showFeedback(`${ic('check')} Очень близко! Распознано как: "${escapeHtml(best.text)}"`, 'correct',
+      `Точность ${Math.round(best.sim * 100)}%. Цель: "${target}"`, feedbackId);
+  } else if (best.sim >= midThreshold) {
+    showFeedback(`${ic('almost')} Почти. Распознано: "${escapeHtml(best.text)}"`, 'info',
+      `Точность ${Math.round(best.sim * 100)}%. Попробуйте ещё раз и прислушайтесь к эталонному произношению.`, feedbackId);
+  } else {
+    showFeedback(`${ic('x')} Распознано как: "${escapeHtml(best.text || alternatives[0])}"`, 'incorrect',
+      `Ожидалось: "${target}". Нажмите «Произнести», чтобы послушать образец.`, feedbackId);
+  }
+}
+
+// Simple Levenshtein-based similarity
+function similarity(a, b) {
+  if (!a || !b) return 0;
+  const longer = a.length >= b.length ? a : b;
+  const shorter = a.length < b.length ? a : b;
+  if (longer.length === 0) return 1;
+  return (longer.length - editDistance(longer, shorter)) / longer.length;
+}
+function editDistance(s1, s2) {
+  const costs = [];
+  for (let i = 0; i <= s1.length; i++) {
+    let lastValue = i;
+    for (let j = 0; j <= s2.length; j++) {
+      if (i === 0) { costs[j] = j; }
+      else if (j > 0) {
+        let newValue = costs[j - 1];
+        if (s1.charAt(i - 1) !== s2.charAt(j - 1)) {
+          newValue = Math.min(Math.min(newValue, lastValue), costs[j]) + 1;
+        }
+        costs[j - 1] = lastValue;
+        lastValue = newValue;
+      }
+    }
+    if (i > 0) costs[s2.length] = lastValue;
+  }
+  return costs[s2.length];
+}
+
+function showFeedback(msg, type, detail, feedbackId) {
+  const fb = document.getElementById(feedbackId || 'feedback');
+  if (!fb) return;
+  fb.className = 'feedback show ' + type;
+  fb.innerHTML = msg + (detail ? `<div class="feedback-detail">${escapeHtml(detail)}</div>` : '');
+}
+
+// ============ Add word modal ============
+function openAddWord() {
+  const modal = document.getElementById('addWordModal');
+  // Сбрасываем режим редактирования, если он был
+  delete modal.dataset.editId;
+  const h3 = modal.querySelector('h3');
+  if (h3) h3.textContent = 'Добавить слово';
+
+  const topicSelect = document.getElementById('topicSelect');
+  const allTopics = [...new Set(state.words.map(w => w.topic))].sort();
+  topicSelect.innerHTML = '<option value="">-- выберите --</option>' +
+    allTopics.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+  if (state.currentTopic) topicSelect.value = state.currentTopic;
+  document.getElementById('levelSelect').value = state.currentLevel;
+  document.getElementById('wordInput').value = '';
+  document.getElementById('translationInput').value = '';
+  document.getElementById('transcriptionInput').value = '';
+  document.getElementById('hintInput').value = '';
+  document.getElementById('exampleInput').value = '';
+  document.getElementById('newTopicInput').value = '';
+  modal.classList.add('show');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('show');
+}
+
+// ============ Icon picker ============
+// Популярные смайлы для сетки — сгруппированы по смыслу для удобного выбора
+const PICKER_EMOJIS = [
+  // Люди и лица
+  '🙂','😊','😍','🤔','😎','🙏','👪','👨‍👩‍👧','🧑','👤','👩','👨','👶','👴','👵','💬',
+  '🧔','👩‍🦰','👩‍🦱','👩‍🦳','👩‍🦲','🧕','👲','🧙','🧝','🧛','🧜','👷','💂','🕵️','👨‍⚕️','👩‍⚕️',
+  '👨‍🎓','👩‍🎓','👨‍🏫','👩‍🏫','👨‍⚖️','👩‍⚖️','👨‍🍳','👩‍🍳','👨‍🔧','👩‍🔧','👨‍🏭','👩‍🏭','👨‍💼','👩‍💼','👨‍🔬','👩‍🔬',
+  // Природа, животные
+  '🌳','🌲','🌱','🌸','🌺','🌻','🌹','🍀','🐾','🐶','🐱','🐴','🐸','🐝','🦋','🐢',
+  '🦁','🐯','🐻','🐼','🐨','🦊','🐺','🦝','🦦','🦥','🦔','🐭','🐰','🦌','🐸','🐊',
+  '🐦','🦅','🦆','🦉','🦜','🐧','🦚','🦩','🐓','🦃','🐠','🐬','🐳','🦈','🐙','🦑',
+  '🌵','🌴','🍁','🍂','🍃','🌾','🍄','🌰','🌊','🏔️','🌋','🗻','🏕️','🌅','🌄','🌠',
+  // Еда и напитки
+  '🍎','🍊','🍋','🍇','🍓','🍅','🥕','🥑','🥦','🌽','🍆','🫑','🥝','🍑','🍒','🥭',
+  '🍞','🥐','🧀','🍕','🍔','🍟','🌮','🌯','🥙','🥗','🍜','🍝','🍣','🍱','🍛','🥘',
+  '🍳','🥞','🧆','☕','🍵','🧃','🥤','🍷','🍸','🍹','🍺','🧋','🥛','🍫','🍰','🎂',
+  // Дом, предметы, места
+  '🏠','🏡','🏢','🏫','🏥','🏰','🏛️','🏙️','🌆','📍','🗺️','🛋️','🛏️','🚪','🪟','🪑',
+  '🛁','🪥','🧴','🧸','🎀','🪆','🏮','🕯️','💡','🔦','📦','📫','🗝️','🔑','🔒','🛡️',
+  '🧲','🔧','🔨','⛏️','🪛','🔬','🔭','💈','🪞','🪜','🧰','🧲','🪤','🪣','🧹','🧺',
+  // Транспорт, путешествия
+  '🚗','🚕','🚌','🚅','✈️','🚀','🚲','🛴','⛵','🗻','🏖️','🧳','🎒','🗽','⛩️','🏞️',
+  '🚁','🛸','🚂','🚢','🛳️','🚤','🛶','🏎️','🚑','🚒','🚓','🛻','🚐','🛺','🚠','🚡',
+  // Одежда, мода, тело
+  '👕','👔','👖','👗','👘','🥻','👙','🩱','🩲','🩳','👟','👠','👡','👢','🥾','👒',
+  '🧢','👑','💍','💎','👓','🕶️','🥽','🧣','🧤','🧥','👜','👛','💼','🎒','💄','💅',
+  '❤️','🧠','👁️','👂','👃','🦷','🦴','💪','🦵','🦶','🫀','🫁','🩺','💉','💊','🩹',
+  // Работа, образование, технологии
+  '💼','💻','🖥️','⌨️','🖱️','📊','📈','📉','💰','💵','💳','🏧','💹','🏦','📜','📋',
+  '✏️','📝','📖','📚','🎓','🔬','🧪','🧫','🧬','🔭','📐','📏','🗂️','📁','📂','🗃️',
+  '📎','🖇️','📌','📍','✂️','🖊️','🖋️','✒️','📤','📥','📬','📮','🗳️','📣','📢','🔔',
+  // Время, числа, символы
+  '⏰','⌚','📅','🗓️','⏳','🕐','🕑','🕒','🕓','🕔','🕕','🕖','🕗','🕘','🕙','🕚',
+  '🔢','1️⃣','2️⃣','3️⃣','4️⃣','5️⃣','6️⃣','7️⃣','8️⃣','9️⃣','🔟','🥇','🥈','🥉','🏆','🎯',
+  // Эмоции, реакции
+  '😀','😂','🤣','😢','😭','😡','😱','😴','🥳','😇','🤗','👍','👎','🙌','👏','💪',
+  '🤝','✌️','🤞','👌','🤙','🫂','💔','💗','💓','💞','💝','💖','💘','🫶','❤️‍🔥','🩷',
+  // Медиа, искусство, развлечения
+  '📺','📻','🎵','🎶','🎤','🎸','🎹','🎻','🪗','🎺','🥁','🪘','🎭','🎬','🎨','📷',
+  '📽️','🎞️','🎮','🕹️','🎲','🎪','🎉','🎊','🎈','🎁','🪄','🎠','🎡','🎢','🎯','🎳',
+  // Спорт, игры
+  '⚽','🏀','🏈','⚾','🎾','🏐','🏉','🥏','🎱','🏓','🏸','🥍','🏒','🥊','🥋','⛳',
+  '🏄','🏊','🚴','🏃','🧘','🤸','🏋️','🤼','🤺','🏇','⛷️','🏂','🛷','🥌','🎿','🤿',
+  // Погода, стихии, космос
+  '☀️','🌤️','⛅','☁️','🌧️','⛈️','❄️','🌨️','🌩️','🌪️','🌈','💧','🔥','🌊','🌀','⚡',
+  '🌙','⭐','🌟','✨','💫','🌍','🌎','🌏','🪐','🌞','☄️','🌌','🔭','🪨','🧊','💨',
+  // Символы и разное
+  '✅','❌','❓','❗','💡','🔑','🔒','🎁','📦','🔗','📌','🎭','🔬','💭','💡','🗺️',
+  '🏳️','🏴','🚩','🎌','🏁','🔴','🟠','🟡','🟢','🔵','🟣','⚫','⚪','🟤','🔶','🔷'
+];
+
+let pickerCurrentTopic = null; // какую тему сейчас редактируем
+
+function openIconPicker(topic) {
+  pickerCurrentTopic = topic;
+  document.getElementById('iconPickerTopic').textContent = topic;
+  const grid = document.getElementById('iconPickerGrid');
+  const currentIcon = getTopicIcon(topic);
+  grid.innerHTML = PICKER_EMOJIS.map(em =>
+    `<button class="${em === currentIcon ? 'selected' : ''}" onclick="pickIcon('${em}')" title="${em}">${em}</button>`
+  ).join('');
+  document.getElementById('iconPickerInput').value = '';
+  document.getElementById('iconPickerPreview').textContent = '';
+  renderUserEmojiRow(currentIcon);
+  document.getElementById('iconPickerModal').classList.add('show');
+}
+
+// Рендерит строку пользовательских эмодзи под полем ввода
+function renderUserEmojiRow(currentIcon) {
+  const row = document.getElementById('userEmojiRow');
+  if (!row) return;
+  const userEmojis = getUserEmojis();
+  if (userEmojis.length === 0) { row.innerHTML = ''; return; }
+  row.innerHTML = '<span style="font-size:11px;color:var(--text-muted);width:100%;margin-bottom:2px;">Ваши эмодзи:</span>' +
+    userEmojis.map((em, i) =>
+      `<span style="position:relative;display:inline-block;">
+        <button class="${em === currentIcon ? 'selected' : ''}" onclick="pickIcon('${em}')"
+          style="font-size:22px;padding:4px 6px;cursor:pointer;border:1px solid var(--border);border-radius:6px;background:var(--surface);"
+          title="${em}">${em}</button>
+        <button onclick="removeUserEmoji(${i})" title="Удалить из коллекции"
+          style="position:absolute;top:-4px;right:-4px;font-size:9px;background:var(--danger,#c0392b);color:#fff;
+                 border:none;border-radius:50%;width:14px;height:14px;cursor:pointer;line-height:14px;padding:0;">${ic('x')}</button>
+      </span>`
+    ).join('');
+}
+
+function previewCustomIcon(val) {
+  document.getElementById('iconPickerPreview').textContent = val.trim() || '';
+}
+
+function getUserEmojis() {
+  try { return JSON.parse(localStorage.getItem('fy_userEmojis') || '[]'); }
+  catch(e) { return []; }
+}
+
+function saveUserEmojis(arr) {
+  localStorage.setItem('fy_userEmojis', JSON.stringify(arr));
+}
+
+function removeUserEmoji(index) {
+  const arr = getUserEmojis();
+  arr.splice(index, 1);
+  saveUserEmojis(arr);
+  renderUserEmojiRow(null);
+}
+
+async function pickIcon(icon) {
+  if (!pickerCurrentTopic) return;
+  USER_TOPIC_ICONS[pickerCurrentTopic] = icon;
+  try {
+    await dbSetSetting('topicIcons', USER_TOPIC_ICONS);
+  } catch(e) {
+    alert('Ошибка сохранения: ' + e.message);
+    return;
+  }
+  closeModal('iconPickerModal');
+  renderTopics();
+}
+
+async function applyCustomIcon(addToCollection = false) {
+  const input = document.getElementById('iconPickerInput');
+  const value = (input.value || '').trim();
+  if (!value) {
+    alert('Введите эмодзи в поле ввода');
+    return;
+  }
+  if (addToCollection) {
+    // Добавляем в пользовательскую коллекцию (без дублей)
+    const arr = getUserEmojis();
+    if (!arr.includes(value)) {
+      arr.push(value);
+      saveUserEmojis(arr);
+    }
+    renderUserEmojiRow(value);
+    // Подсвечиваем добавленный эмодзи в строке
+    const btns = document.querySelectorAll('#userEmojiRow button');
+    btns.forEach(b => { if (b.textContent === value) b.style.outline = '2px solid var(--accent)'; });
+  }
+  await pickIcon(value);
+}
+
+async function resetTopicIcon() {
+  if (!pickerCurrentTopic) return;
+  delete USER_TOPIC_ICONS[pickerCurrentTopic];
+  try {
+    await dbSetSetting('topicIcons', USER_TOPIC_ICONS);
+  } catch(e) {
+    alert('Ошибка сохранения: ' + e.message);
+    return;
+  }
+  closeModal('iconPickerModal');
+  renderTopics();
+}
+
+async function saveWord() {
+  const word = document.getElementById('wordInput').value.trim();
+  const translation = document.getElementById('translationInput').value.trim();
+  let ipa = document.getElementById('transcriptionInput').value.trim();
+  const hint = document.getElementById('hintInput').value.trim();
+  const example = document.getElementById('exampleInput').value.trim();
+  const level = document.getElementById('levelSelect').value;
+  const newTopic = document.getElementById('newTopicInput').value.trim();
+  const topic = newTopic || document.getElementById('topicSelect').value;
+
+  if (!word || !translation) {
+    alert('Укажите слово и перевод');
+    return;
+  }
+  if (!topic) {
+    alert('Выберите или создайте тему');
+    return;
+  }
+  if (!ipa) {
+    ipa = await tryFetchIpa(word);
+  }
+
+  const modal = document.getElementById('addWordModal');
+  const editId = modal.dataset.editId ? parseInt(modal.dataset.editId, 10) : null;
+
+  if (editId) {
+    // Режим редактирования — обновляем существующее слово
+    const existing = state.wordsById.get(editId);
+    if (!existing) { alert('Слово не найдено'); return; }
+    // Если изменилась тема/уровень — нужно обновить индексы
+    const oldKey = existing.level + '|' + gname(existing);
+    const newKey = level + '|' + (vocabPosMode() ? (existing.pos || 'Без категории') : topic);
+    Object.assign(existing, { word, translation, ipa, hint, example, level, topic });
+    if (oldKey !== newKey) {
+      // Убираем из старого ключа
+      const oldArr = state.topicIndex.get(oldKey);
+      if (oldArr) {
+        const i = oldArr.indexOf(editId);
+        if (i >= 0) oldArr.splice(i, 1);
+        if (oldArr.length === 0) state.topicIndex.delete(oldKey);
+      }
+      // Добавляем в новый
+      if (!state.topicIndex.has(newKey)) state.topicIndex.set(newKey, []);
+      state.topicIndex.get(newKey).push(editId);
+    }
+    await dbBulkPut([existing]);
+    delete modal.dataset.editId;
+    document.querySelector('#addWordModal h3').textContent = 'Добавить слово';
+    closeModal('addWordModal');
+    renderTopics();
+    renderStudyArea();
+    return;
+  }
+
+  // Режим добавления нового — проверка на ПОЛНЫЙ дубликат (word + level + translation).
+  // Разные переводы одного слова = разные записи (например look/смотреть и look/искать).
+  const duplicate = state.words.find(w =>
+    w.word.toLowerCase() === word.toLowerCase() &&
+    w.level === level &&
+    (w.translation || '').toLowerCase().trim() === translation.toLowerCase().trim()
+  );
+  if (duplicate) {
+    const sameTopic = duplicate.topic === topic ? '' : ' (вы добавляете в «' + topic + '», а оно в теме «' + duplicate.topic + '»)';
+    const ok = confirm(
+      `Такая запись уже есть: «${word}» — «${translation}» на уровне ${level}${sameTopic}.\n\n` +
+      `OK — обновить существующую (IPA, пример, тема).\n` +
+      `Отмена — не добавлять.`
+    );
+    if (!ok) return;
+    const oldKey = duplicate.level + '|' + gname(duplicate);
+    const newKey = level + '|' + (vocabPosMode() ? gname(duplicate) : topic);
+    Object.assign(duplicate, { ipa, example, topic });
+    if (oldKey !== newKey) {
+      const oldArr = state.topicIndex.get(oldKey);
+      if (oldArr) {
+        const i = oldArr.indexOf(duplicate.id);
+        if (i >= 0) oldArr.splice(i, 1);
+        if (oldArr.length === 0) state.topicIndex.delete(oldKey);
+      }
+      if (!state.topicIndex.has(newKey)) state.topicIndex.set(newKey, []);
+      state.topicIndex.get(newKey).push(duplicate.id);
+    }
+    await dbBulkPut([duplicate]);
+    closeModal('addWordModal');
+    state.currentLevel = level;
+    state.currentTopic = topic;
+    state.trainingMode = 'topic';
+    renderLevelBar();
+    renderTopics();
+    renderStudyArea();
+    return;
+  }
+
+  const record = { word, translation, ipa, hint, example, exampleTranslation: '', level, topic, starred: false };
+  await new Promise((resolve, reject) => {
+    const req = dbTx('readwrite').add(record);
+    req.onsuccess = (e) => { record.id = e.target.result; resolve(); };
+    req.onerror = (e) => reject(e.target.error);
+  });
+  addWordToIndexes(record);
+  closeModal('addWordModal');
+  state.currentLevel = level;
+  state.currentTopic = topic;
+  state.trainingMode = 'topic';
+  renderLevelBar();
+  renderTopics();
+  renderStudyArea();
+}
+
+// Только британская транскрипция: вариант словаря с британским (-uk) аудио
+function britishIpa(data) {
+  const p = data.flatMap(e => e.phonetics || []).find(x => x.text && /-uk\b/i.test(x.audio || ''));
+  return p ? p.text : '';
+}
+
+// Опциональная попытка получить IPA — без внешних зависимостей возвращаем пустую строку
+// Пользователь может добавить транскрипцию сам
+async function tryFetchIpa(word) {
+  try {
+    const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`);
+    if (!res.ok) return '';
+    const data = await res.json();
+    return britishIpa(data);
+  } catch(e) {}
+  return '';
+}
+
+// ============ Bulk import ============
+let bulkParsedRows = [];
+
+function openBulkImport() {
+  document.getElementById('bulkLevelSelect').value = state.currentLevel;
+  document.getElementById('bulkTopicInput').value = state.currentTopic || '';
+  document.getElementById('bulkTextarea').value = '';
+  document.getElementById('bulkPreviewArea').style.display = 'none';
+  bulkParsedRows = [];
+  document.getElementById('bulkImportModal').classList.add('show');
+}
+
+function bulkShowExample() {
+  document.getElementById('bulkTextarea').value =
+`apple, яблоко, /ˈæpəl/, I eat an apple every day.
+bread — хлеб
+water: вода, /ˈwɔːtə/
+house	дом	/haʊs/	My house is big.
+journey; путешествие; /ˈdʒɜːni/; A long journey home.`;
+}
+
+// Определяем разделитель по содержимому строки
+function detectDelimiter(line) {
+  if (line.includes('\t')) return '\t';
+  // Считаем частоту разделителей и выбираем самый распространённый
+  const candidates = [';', ',', ' — ', ' - ', ' – ', ':'];
+  for (const d of candidates) {
+    if (line.includes(d)) return d;
+  }
+  return null;
+}
+
+// Разбираем одну строку на поля с учётом CSV-кавычек
+function parseCsvLine(line, delim) {
+  if (delim === '\t' || delim === ';' || delim === ',') {
+    const result = [];
+    let cur = '';
+    let inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"' && inQuotes && line[i + 1] === '"') {
+        cur += '"'; i++;
+      } else if (ch === '"') {
+        inQuotes = !inQuotes;
+      } else if (ch === delim && !inQuotes) {
+        result.push(cur); cur = '';
+      } else {
+        cur += ch;
+      }
+    }
+    result.push(cur);
+    return result.map(s => s.trim());
+  }
+  // Для простых разделителей берём только первое вхождение (слово — перевод)
+  const idx = line.indexOf(delim);
+  if (idx === -1) return [line.trim()];
+  return [line.slice(0, idx).trim(), line.slice(idx + delim.length).trim()];
+}
+
+function bulkParse() {
+  const text = document.getElementById('bulkTextarea').value.trim();
+  if (!text) {
+    alert('Вставьте данные в поле выше');
+    return;
+  }
+  const defaultLevel = document.getElementById('bulkLevelSelect').value;
+  const defaultTopic = document.getElementById('bulkTopicInput').value.trim() || 'Разное';
+
+  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l);
+  const rows = [];
+
+  // Определяем, является ли первая строка заголовком (содержит "word", "translation" и т.п.)
+  let startIdx = 0;
+  let headerMap = null;
+  if (lines.length > 1) {
+    const firstLine = lines[0].toLowerCase();
+    const headerKeywords = ['word', 'слово', 'translation', 'перевод', 'transcription', 'транскрипция', 'ipa', 'example', 'пример', 'level', 'уровень', 'topic', 'тема'];
+    const looksLikeHeader = headerKeywords.some(k => firstLine.includes(k));
+    if (looksLikeHeader) {
+      const delim = detectDelimiter(lines[0]) || ',';
+      const headers = parseCsvLine(lines[0], delim).map(h => h.toLowerCase());
+      headerMap = {};
+      headers.forEach((h, i) => {
+        if (/word|слово/.test(h)) headerMap.word = i;
+        else if (/translat|перевод/.test(h) && !/example|пример/.test(h)) headerMap.translation = i;
+        else if (/transcript|ipa|транскрип/.test(h)) headerMap.ipa = i;
+        else if (/hint|подсказка/.test(h)) headerMap.hint = i;
+        else if (/example.*translat|пример.*перевод|exampletranslation|перевод.*пример/i.test(h)) headerMap.exampleTranslation = i;
+        else if (/example|пример/.test(h)) headerMap.example = i;
+        else if (/level|уровень/.test(h)) headerMap.level = i;
+        else if (/topic|тема/.test(h)) headerMap.topic = i;
+      });
+      if (headerMap.word !== undefined || headerMap.translation !== undefined) {
+        startIdx = 1;
+      } else {
+        headerMap = null;
+      }
+    }
+  }
+
+  for (let i = startIdx; i < lines.length; i++) {
+    const line = lines[i];
+    const delim = detectDelimiter(line);
+    if (!delim) {
+      rows.push({ valid: false, raw: line, reason: 'Не найден разделитель' });
+      continue;
+    }
+    const fields = parseCsvLine(line, delim);
+    let word, translation, ipa, hint, example, exampleTranslation, level, topic;
+    if (headerMap) {
+      word = fields[headerMap.word] || '';
+      translation = fields[headerMap.translation] || '';
+      ipa = headerMap.ipa !== undefined ? fields[headerMap.ipa] || '' : '';
+      hint = headerMap.hint !== undefined ? fields[headerMap.hint] || '' : '';
+      example = headerMap.example !== undefined ? fields[headerMap.example] || '' : '';
+      exampleTranslation = headerMap.exampleTranslation !== undefined ? fields[headerMap.exampleTranslation] || '' : '';
+      level = headerMap.level !== undefined ? fields[headerMap.level] || '' : '';
+      topic = headerMap.topic !== undefined ? fields[headerMap.topic] || '' : '';
+    } else {
+      // Позиционный формат: word, translation, ipa, example, level, topic, [exampleTranslation]
+      [word, translation, ipa, example, level, topic, exampleTranslation] = fields;
+      hint = '';
+    }
+    word = (word || '').trim();
+    translation = (translation || '').trim();
+    ipa = (ipa || '').trim();
+    hint = (hint || '').trim();
+    example = (example || '').trim();
+    exampleTranslation = (exampleTranslation || '').trim();
+    level = (level || '').trim().toUpperCase();
+    topic = (topic || '').trim();
+    level = normLevel(level);
+    if (!['1','2','3','4','5','6','S'].includes(level)) level = defaultLevel;
+    if (!topic) topic = defaultTopic;
+
+    if (!word || !translation) {
+      rows.push({ valid: false, raw: line, reason: 'Нет слова или перевода' });
+      continue;
+    }
+    rows.push({ valid: true, word, translation, ipa, hint, example, exampleTranslation, level, topic });
+  }
+
+  // Проверка на дубликаты ВНУТРИ списка (по word + level + hint): оставляем первое, остальные помечаем.
+  const seenKeys = new Map();
+  rows.forEach((r, idx) => {
+    if (!r.valid) return;
+    const key = r.word.toLowerCase() + '|' + r.level + '|' + (r.hint || '').toLowerCase().trim();
+    if (seenKeys.has(key)) {
+      rows[idx] = {
+        valid: false,
+        raw: r.word + ' — ' + r.translation + ' (' + r.level + ')',
+        reason: 'Полный дубликат в списке: слово+уровень+подсказка уже встречались выше'
+      };
+    } else {
+      seenKeys.set(key, idx);
+    }
+  });
+
+  bulkParsedRows = rows;
+  renderBulkPreview();
+}
+
+function renderBulkPreview() {
+  const area = document.getElementById('bulkPreviewArea');
+  const body = document.getElementById('bulkPreviewBody');
+  const summary = document.getElementById('bulkPreviewSummary');
+  const okCount = bulkParsedRows.filter(r => r.valid).length;
+  const badCount = bulkParsedRows.length - okCount;
+
+  summary.innerHTML = `Распознано строк: <span class="count-ok">${okCount}</span>` +
+    (badCount ? ` · Пропущено: <span class="count-bad">${badCount}</span>` : '');
+
+  body.innerHTML = bulkParsedRows.map(r => {
+    if (!r.valid) {
+      return `<tr class="invalid"><td colspan="6" style="font-size:12px;">${ic('x')} ${escapeHtml(r.raw)} — ${escapeHtml(r.reason)}</td></tr>`;
+    }
+    return `<tr>
+      <td><strong>${escapeHtml(r.word)}</strong></td>
+      <td>${escapeHtml(r.translation)}</td>
+      <td style="color: var(--info); font-family: serif;">${escapeHtml(r.ipa) || '<span style="color: var(--text-soft);">авто</span>'}</td>
+      <td style="font-style:italic; color: var(--text-muted);">${escapeHtml(r.hint || '')}</td>
+      <td>${escapeHtml(r.level)}</td>
+      <td>${escapeHtml(r.topic)}</td>
+    </tr>`;
+  }).join('');
+
+  area.style.display = 'block';
+}
+
+async function bulkConfirm() {
+  const valid = bulkParsedRows.filter(r => r.valid);
+  if (valid.length === 0) {
+    alert('Нет корректных строк для добавления');
+    return;
+  }
+  const autoIpa = document.getElementById('bulkAutoIpa').checked;
+  const updateExisting = document.getElementById('bulkUpdateExisting').checked;
+  const summary = document.getElementById('bulkPreviewSummary');
+  const confirmBtn = document.querySelector('#bulkPreviewArea .btn.primary');
+  if (confirmBtn) confirmBtn.disabled = true;
+
+  if (autoIpa) {
+    const needIpa = valid.filter(r => !r.ipa);
+    let done = 0;
+    for (const row of needIpa) {
+      summary.innerHTML = `Загрузка транскрипций: ${done} / ${needIpa.length}...`;
+      try {
+        row.ipa = await tryFetchIpa(row.word);
+      } catch(e) {}
+      done++;
+    }
+  }
+
+  // Индекс существующих: ключ = word.toLowerCase() + '|' + level + '|' + hint.toLowerCase()
+  const existingMap = new Map();
+  if (updateExisting) {
+    state.words.forEach(w => {
+      const k = w.word.toLowerCase() + '|' + w.level + '|' + (w.hint || '').toLowerCase().trim();
+      existingMap.set(k, w);
+    });
+  }
+
+  // Разделяем на новые и обновлённые
+  const toAdd = [];
+  const toUpdate = [];
+  for (const r of valid) {
+    const key = r.word.toLowerCase() + '|' + r.level + '|' + (r.hint || '').toLowerCase().trim();
+    const existing = updateExisting ? existingMap.get(key) : null;
+    if (existing) {
+      if (r.ipa) existing.ipa = r.ipa;
+      if (r.hint !== undefined) existing.hint = r.hint;
+      if (r.example) existing.example = r.example;
+      if (r.exampleTranslation) existing.exampleTranslation = r.exampleTranslation;
+      if (r.topic) existing.topic = r.topic;
+      toUpdate.push(existing);
+    } else {
+      toAdd.push({
+        word: r.word,
+        translation: r.translation,
+        ipa: r.ipa || '',
+        hint: r.hint || '',
+        example: r.example || '',
+        exampleTranslation: r.exampleTranslation || '',
+        level: r.level,
+        topic: r.topic,
+        starred: false,
+      });
+    }
+  }
+
+  const BATCH = 500;
+  let saved = 0;
+  const total = toAdd.length + toUpdate.length;
+
+  // Сохраняем обновлённые (put сохраняет id)
+  for (let i = 0; i < toUpdate.length; i += BATCH) {
+    const batch = toUpdate.slice(i, i + BATCH);
+    summary.innerHTML = `Обновление: ${saved} / ${total}...`;
+    await new Promise((resolve, reject) => {
+      const tx = state.db.transaction(STORE, 'readwrite');
+      const store = tx.objectStore(STORE);
+      batch.forEach(rec => store.put(rec));
+      tx.oncomplete = () => resolve();
+      tx.onerror = (e) => reject(e.target.error);
+    });
+    saved += batch.length;
+    await new Promise(r => setTimeout(r, 0));
+  }
+
+  // Сохраняем новые (add генерирует id)
+  for (let i = 0; i < toAdd.length; i += BATCH) {
+    const batch = toAdd.slice(i, i + BATCH);
+    summary.innerHTML = `Сохранение: ${saved} / ${total}...`;
+    await new Promise((resolve, reject) => {
+      const tx = state.db.transaction(STORE, 'readwrite');
+      const store = tx.objectStore(STORE);
+      batch.forEach((rec) => {
+        const req = store.add(rec);
+        req.onsuccess = (e) => { rec.id = e.target.result; };
+      });
+      tx.oncomplete = () => resolve();
+      tx.onerror = (e) => reject(e.target.error);
+    });
+    saved += batch.length;
+    await new Promise(r => setTimeout(r, 0));
+  }
+
+  // Обновляем state.words: сначала добавляем новые записи, потом перестраиваем индексы
+  // (обновления уже применены inplace к существующим объектам через existing.translation = ...)
+  for (const rec of toAdd) {
+    state.words.push(rec);
+  }
+  // Единый rebuild: гарантирует что state.wordsById, topicIndex и starredIds согласованы
+  rebuildIndexes();
+
+  if (confirmBtn) confirmBtn.disabled = false;
+  closeModal('bulkImportModal');
+
+  if (!state.currentTopic && valid.length > 0) {
+    state.currentLevel = valid[0].level;
+  }
+  renderLevelBar();
+  renderTopics();
+  renderStudyArea();
+
+  const msg = [];
+  if (toAdd.length) msg.push(`Добавлено: ${toAdd.length}`);
+  if (toUpdate.length) msg.push(`Обновлено: ${toUpdate.length}`);
+  if (msg.length) alert(msg.join(', '));
+}
+
+// ============ Favorites (starred) ============
+async function toggleStar(id) {
+  const w = state.wordsById.get(id);
+  if (!w) return;
+  w.starred = !w.starred;
+  if (w.starred) state.starredIds.add(id);
+  else state.starredIds.delete(id);
+  await dbBulkPut([w]);
+  // Сохраняем Избранное в localStorage для сохранения между сессиями
+  saveStarredToLS(state.starredIds);
+  // Если в режиме starred и слово убрали — может сместиться список
+  renderStudyArea();
+}
+
+function openFavorites() {
+  if (state.starredIds.size === 0) {
+    alert('Избранное пусто. Отмечайте слова звёздочкой во время учёбы, чтобы тренировать трудные.');
+    return;
+  }
+  state.trainingMode = 'starred';
+  state.currentIndex = 0;
+  state.currentTopic = null;
+  document.querySelectorAll('.topic-card.active').forEach(el => el.classList.remove('active'));
+  document.getElementById('favoritesBtn').classList.add('primary');
+  renderTopics();
+  renderStudyArea();
+}
+
+function exitFavorites() {
+  state.trainingMode = 'topic';
+  state.currentIndex = 0;
+  document.getElementById('favoritesBtn').classList.remove('primary');
+  renderStudyArea();
+}
+
+// ============ Search (full dictionary editor) ============
+function openSearch() {
+  document.getElementById('searchModal').classList.add('show');
+  const inp = document.getElementById('searchInput');
+  inp.value = '';
+  inp.focus();
+  renderSearchResults('');
+}
+
+let searchDebounceTimer = null;
+function onSearchInput(e) {
+  if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+  const q = e.target.value;
+  searchDebounceTimer = setTimeout(() => renderSearchResults(q), 120);
+}
+
+function renderSearchResults(query) {
+  const container = document.getElementById('searchResults');
+  const hint = document.getElementById('searchHint');
+  const q = query.trim().toLowerCase();
+
+  if (q.length < 2) {
+    container.innerHTML = '';
+    hint.textContent = `Введите минимум 2 символа. Всего слов в словаре: ${state.words.length}.`;
+    return;
+  }
+
+  // Ищем по word и translation
+  const results = [];
+  for (const w of state.words) {
+    if (w.word.toLowerCase().includes(q) || w.translation.toLowerCase().includes(q)) {
+      results.push(w);
+      if (results.length >= 200) break; // не показываем больше 200, иначе рендер тормозит
+    }
+  }
+
+  if (results.length === 0) {
+    container.innerHTML = '<div class="empty-state" style="padding: 1.5rem;">Ничего не найдено.</div>';
+    hint.textContent = '';
+    return;
+  }
+
+  hint.textContent = `Найдено: ${results.length}${results.length >= 200 ? '+ (уточните запрос)' : ''}`;
+
+  container.innerHTML = results.map(w => `
+    <div class="search-item" data-id="${w.id}">
+      <div class="search-item-main">
+        <div class="search-item-line">
+          <strong>${escapeHtml(w.word)}</strong>
+          ${w.ipa ? `<span class="search-item-ipa">${escapeHtml(w.ipa)}</span>` : ''}
+          <span class="badge">${w.level}</span>
+          ${w.starred ? '<span class="star-badge">' + ic('star',1) + '</span>' : ''}
+        </div>
+        <div class="search-item-sub">${escapeHtml(w.translation)} · ${escapeHtml(w.topic)}</div>
+        ${w.example ? `<div class="search-item-example">${escapeHtml(w.example)}</div>` : ''}
+      </div>
+      <div class="search-item-actions">
+        <button class="icon-small" title="${w.starred ? 'Убрать из избранного' : 'В избранное'}" onclick="toggleStarFromSearch(${w.id})">${w.starred ? ic('star',1) : ic('star')}</button>
+        <button class="icon-small" title="Изменить" onclick="editWordFromSearch(${w.id})">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        </button>
+        <button class="icon-small danger" title="Удалить" onclick="deleteWordFromSearch(${w.id})">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-2 14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L5 6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        </button>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function toggleStarFromSearch(id) {
+  await toggleStar(id);
+  // Перерисуем текущие результаты поиска
+  const q = document.getElementById('searchInput').value;
+  renderSearchResults(q);
+}
+
+async function deleteWordFromSearch(id) {
+  if (!confirm('Удалить это слово?')) return;
+  await dbDelete(id);
+  removeWordFromIndexes(id);
+  const q = document.getElementById('searchInput').value;
+  renderSearchResults(q);
+  renderTopics();
+  renderStudyArea();
+}
+
+function editWordFromSearch(id) {
+  const w = state.wordsById.get(id);
+  if (!w) return;
+  // Открываем модалку, но БЕЗ вызова openAddWord (который сбросит editId)
+  const modal = document.getElementById('addWordModal');
+  const topicSelect = document.getElementById('topicSelect');
+  const allTopics = [...new Set(state.words.map(x => x.topic))].sort();
+  topicSelect.innerHTML = '<option value="">-- выберите --</option>' +
+    allTopics.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+  // Убедимся, что в списке тем есть текущая тема
+  if (![...topicSelect.options].some(o => o.value === w.topic)) {
+    const opt = document.createElement('option');
+    opt.value = w.topic; opt.textContent = w.topic;
+    topicSelect.appendChild(opt);
+  }
+  document.getElementById('wordInput').value = w.word;
+  document.getElementById('translationInput').value = w.translation;
+  document.getElementById('transcriptionInput').value = w.ipa || '';
+  document.getElementById('hintInput').value = w.hint || '';
+  document.getElementById('exampleInput').value = w.example || '';
+  document.getElementById('levelSelect').value = w.level;
+  document.getElementById('newTopicInput').value = '';
+  topicSelect.value = w.topic;
+
+  modal.dataset.editId = id;
+  modal.querySelector('h3').textContent = 'Изменить слово';
+  closeModal('searchModal');
+  modal.classList.add('show');
+}
+
+// ============ Export / Import ============
+async function exportData() {
+  const data = state.words.map(w => ({
+    word: w.word,
+    translation: w.translation,
+    ipa: w.ipa,
+    hint: w.hint || '',
+    example: w.example,
+    exampleTranslation: w.exampleTranslation || '',
+    level: w.level,
+    topic: w.topic,
+    starred: !!w.starred,
+  }));
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'vocab-' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+async function exportTsv() {
+  // Экспорт в TSV для Google Sheets / Excel.
+  // Колонки: word, translation, ipa, example, exampleTranslation, level, topic
+  // Порядок такой, чтобы TSV, импортированный обратно, сохранил все поля.
+  const esc = (s) => {
+    s = String(s == null ? '' : s);
+    // В TSV запрещены табы и переводы строк внутри значений. Заменяем на пробел.
+    return s.replace(/\t/g, ' ').replace(/\r?\n/g, ' ');
+  };
+  const header = ['word','translation','ipa','hint','example','exampleTranslation','level','topic'].join('\t');
+  const lines = state.words.map(w => [
+    esc(w.word),
+    esc(w.translation),
+    esc(w.ipa || ''),
+    esc(w.hint || ''),
+    esc(w.example || ''),
+    esc(w.exampleTranslation || ''),
+    esc(w.level),
+    esc(w.topic),
+  ].join('\t'));
+  // Spreadsheet-friendly: BOM, чтобы Excel корректно читал UTF-8
+  const content = '\uFEFF' + header + '\n' + lines.join('\n');
+  const blob = new Blob([content], { type: 'text/tab-separated-values;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'vocab-' + new Date().toISOString().slice(0,10) + '.tsv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+async function clearLevelData() {
+  const level = state.currentLevel;
+  const count = state.words.filter(w => w.level === level).length;
+  if (count === 0) {
+    alert('На уровне ' + level + ' нет слов.');
+    return;
+  }
+  if (!confirm(`Удалить ВСЕ ${count} слов уровня ${level}? Это действие нельзя отменить.`)) return;
+  if (!confirm('Вы уверены? Будут удалены слова уровня ' + level + ' со всеми пометками «избранное».')) return;
+
+  const toDelete = state.words.filter(w => w.level === level).map(w => w.id);
+  await new Promise((resolve, reject) => {
+    const tx = state.db.transaction(STORE, 'readwrite');
+    const store = tx.objectStore(STORE);
+    toDelete.forEach(id => store.delete(id));
+    tx.oncomplete = () => resolve();
+    tx.onerror = (e) => reject(e.target.error);
+  });
+  // Обновим state
+  state.words = state.words.filter(w => w.level !== level);
+  rebuildIndexes();
+  state.currentTopic = null;
+  renderLevelBar();
+  renderTopics();
+  renderStudyArea();
+  alert(`Удалено: ${count} слов уровня ${level}.`);
+}
+
+async function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!Array.isArray(data)) throw new Error('Неверный формат');
+      const currentCount = state.words.length;
+      const replace = confirm(
+        `JSON-файл содержит ${data.length} слов.\n\n` +
+        `OK — ЗАМЕНИТЬ всю базу: удалить текущие ${currentCount} слов и загрузить ${data.length} из файла (полное восстановление из бэкапа).\n` +
+        `Отмена — ДОБАВИТЬ к существующим (если слово с тем же word+level уже есть, оно обновится).`
+      );
+
+      const records = data.map(w => ({
+        word: w.word || '',
+        translation: w.translation || '',
+        ipa: w.ipa || '',
+        hint: w.hint || '',
+        example: w.example || '',
+        exampleTranslation: w.exampleTranslation || '',
+        level: normLevel(w.level) || '1',
+        topic: w.topic || 'Разное',
+        starred: !!w.starred,
+      }));
+
+      if (replace) {
+        // Очищаем БД и пишем всё из JSON
+        await new Promise((resolve, reject) => {
+          const tx = state.db.transaction(STORE, 'readwrite');
+          const store = tx.objectStore(STORE);
+          const req = store.clear();
+          tx.oncomplete = () => resolve();
+          tx.onerror = (e) => reject(e.target.error);
+        });
+        // Теперь добавляем всё из файла
+        await new Promise((resolve, reject) => {
+          const tx = state.db.transaction(STORE, 'readwrite');
+          const store = tx.objectStore(STORE);
+          records.forEach(rec => {
+            const req = store.add(rec);
+            req.onsuccess = (e) => { rec.id = e.target.result; };
+          });
+          tx.oncomplete = () => resolve();
+          tx.onerror = (e) => reject(e.target.error);
+        });
+        state.words = records;
+        rebuildIndexes();
+        state.currentTopic = null;
+        renderLevelBar();
+        renderTopics();
+        renderStudyArea();
+        alert(`База заменена: ${records.length} слов загружено.`);
+        return;
+      }
+
+      // Режим добавления с обновлением полных дублей (по word + level + translation)
+      const existingMap = new Map();
+      state.words.forEach(w => {
+        const k = w.word.toLowerCase() + '|' + w.level + '|' + (w.translation || '').toLowerCase().trim();
+        existingMap.set(k, w);
+      });
+      const toAdd = [];
+      const toUpdate = [];
+      for (const r of records) {
+        const key = r.word.toLowerCase() + '|' + r.level + '|' + (r.translation || '').toLowerCase().trim();
+        const existing = existingMap.get(key);
+        if (existing) {
+          // translation не обновляем — он и так совпадает
+          if (r.ipa) existing.ipa = r.ipa;
+          if (r.hint !== undefined) existing.hint = r.hint;
+          if (r.example) existing.example = r.example;
+          if (r.exampleTranslation) existing.exampleTranslation = r.exampleTranslation;
+          if (r.topic) existing.topic = r.topic;
+          if (r.starred) existing.starred = true;
+          toUpdate.push(existing);
+        } else {
+          toAdd.push(r);
+        }
+      }
+
+      await new Promise((resolve, reject) => {
+        const tx = state.db.transaction(STORE, 'readwrite');
+        const store = tx.objectStore(STORE);
+        toUpdate.forEach(rec => store.put(rec));
+        toAdd.forEach(rec => {
+          const req = store.add(rec);
+          req.onsuccess = (e) => { rec.id = e.target.result; };
+        });
+        tx.oncomplete = () => resolve();
+        tx.onerror = (e) => reject(e.target.error);
+      });
+      for (const rec of toAdd) state.words.push(rec);
+      rebuildIndexes();
+      renderTopics();
+      renderStudyArea();
+      const msg = [];
+      if (toAdd.length) msg.push(`Добавлено: ${toAdd.length}`);
+      if (toUpdate.length) msg.push(`Обновлено: ${toUpdate.length}`);
+      alert('Импорт завершён. ' + msg.join(', '));
+    } catch(err) {
+      alert('Ошибка импорта: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+// ============ Helpers ============
+function escapeHtml(s) {
+  if (s == null) return '';
+  return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
+function escapeJs(s) {
+  return String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+}
+
+// ============ Restricted / in-app browser banner ============
+function vocabBanner() {
+  const ua = navigator.userAgent;
+  const isIOS = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+  const isSafari = /^((?!chrome|android|crios|fxios|opera|opios).)*safari/i.test(ua);
+  const isAndroidWebview = /Android.*; wv\)/i.test(ua);
+  const isKnownInApp = /FBAN|FBAV|FB_IAB|Instagram|Line\/|Telegram|TgWebView|MicroMessenger/i.test(ua);
+  const isRestricted = (isIOS && !isSafari) || isAndroidWebview || isKnownInApp;
+  if (isRestricted) {
+    const banner = document.getElementById('browserBanner');
+    if (banner) banner.classList.add('visible');
+    if (isIOS && !isSafari) {
+      const hint = document.getElementById('browserBannerHint');
+      if (hint) hint.textContent = 'На iPhone/iPad озвучка работает только в Safari. Нажми «⋮» или «…» и выбери «Открыть в Safari», либо скопируй ссылку кнопкой ниже.';
+    }
+  }
+}
+
+function dismissBrowserBanner() {
+  const banner = document.getElementById('browserBanner');
+  if (banner) banner.classList.remove('visible');
+}
+
+async function copyAppLink(ev) {
+  const btn = ev && ev.currentTarget;
+  const url = window.location.href;
+  let ok = false;
+  try {
+    await navigator.clipboard.writeText(url);
+    ok = true;
+  } catch (_) {
+    const ta = document.createElement('textarea');
+    ta.value = url;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    try { ok = document.execCommand('copy'); } catch (__) {}
+    document.body.removeChild(ta);
+  }
+  if (ok && btn) {
+    const orig = btn.innerHTML;
+    btn.innerHTML = ic('check') + ' Скопировано';
+    setTimeout(() => { btn.innerHTML = orig; }, 2000);
+  } else if (!ok) {
+    prompt('Скопируй ссылку вручную:', url);
+  }
+}
+
+// ============ Init ============
+window._vocabInit = async function init() {
+  vocabVoices(); vocabBanner(); vocabOverlays(); vocabManage();
+  // Показываем подсказку "загрузка" пока идёт миграция / seed
+  const area = document.getElementById('studyArea');
+  if (area) area.innerHTML = '<div class="empty-state"><p>Загрузка словаря...</p></div>';
+  try {
+    await loadTopicIcons();
+    await loadWords();
+  } catch(e) {
+    console.error('Load failed:', e);
+    if (area) area.innerHTML = '<div class="empty-state"><p>Ошибка загрузки словаря: ' + e.message + '</p></div>';
+    return;
+  }
+  renderGroupBadge();
+  restoreLastPosition(); state.currentTopic = null;
+  vocabApplyMode();
+};
+
+// ============ Starred List (side panel) ============
+function openStarredList() {
+  renderStarredList();
+  document.getElementById('starredListPanel').style.display = 'flex';
+  document.getElementById('starredListBackdrop').style.display = 'block';
+}
+
+function closeStarredList() {
+  document.getElementById('starredListPanel').style.display = 'none';
+  document.getElementById('starredListBackdrop').style.display = 'none';
+}
+
+function renderStarredList() {
+  const words = [...state.starredIds]
+    .map(id => state.wordsById.get(id))
+    .filter(Boolean)
+    .sort((a, b) => a.word.localeCompare(b.word));
+
+  document.getElementById('starredListCount').textContent =
+    words.length ? `(${words.length})` : '';
+
+  const listEl = document.getElementById('starredWordsList');
+  const emptyEl = document.getElementById('starredListEmpty');
+
+  if (words.length === 0) {
+    listEl.innerHTML = '';
+    emptyEl.style.display = 'block';
+    return;
+  }
+
+  emptyEl.style.display = 'none';
+  listEl.innerHTML = words.map(w => `
+    <div class="sl-row" onclick="toggleStarredTranslation(this)" style="
+      padding:9px 1.1rem;cursor:pointer;border-bottom:1px solid var(--border);
+      display:flex;flex-direction:column;gap:2px;
+      transition:background 0.1s;
+    " onmouseenter="this.style.background='var(--bg)'" onmouseleave="this.style.background=''">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px">
+        <span style="font-size:15px;font-weight:500">${escapeHtml(w.word)}${w.hint ? `<span style="font-size:12px;font-weight:400;color:var(--text-muted)"> ${escapeHtml(shortHint(w))}</span>` : ''}</span>
+        <button onclick="event.stopPropagation();removeFromStarredList(${w.id})" title="Убрать из избранного" style="
+          background:none;border:none;cursor:pointer;color:var(--warning);
+          font-size:15px;padding:0;line-height:1;flex-shrink:0;opacity:0.7;
+        ">${ic('star',1)}</button>
+      </div>
+      <div class="sl-translation" style="display:none;padding-top:6px">
+        <div style="font-size:13px;color:var(--text-muted);margin-bottom:4px">
+          ${escapeHtml(w.translation)}${w.ipa ? `<span style="color:var(--text-soft);margin-left:6px">${escapeHtml(w.ipa)}</span>` : ''}
+        </div>
+        ${w.example ? `<div style="font-size:12px;color:var(--text-soft);font-style:italic;margin-bottom:4px">"${escapeHtml(w.example)}"</div>` : ''}
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:2px">
+          ${w.topic ? `<span style="font-size:11px;background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:1px 6px;color:var(--text-muted);display:inline-flex;align-items:center;gap:4px"><svg class="meta-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg> ${escapeHtml(w.topic)}</span>` : ''}
+          ${w.level ? `<span style="font-size:11px;background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:1px 6px;color:var(--text-muted)">${escapeHtml(w.level)}</span>` : ''}
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleStarredTranslation(row) {
+  const t = row.querySelector('.sl-translation');
+  t.style.display = t.style.display === 'none' ? 'block' : 'none';
+}
+
+async function removeFromStarredList(id) {
+  await toggleStar(id);
+  renderStarredList();
+}
+
+function downloadStarredCsv() {
+  const words = [...state.starredIds]
+    .map(id => state.wordsById.get(id))
+    .filter(Boolean)
+    .sort((a, b) => a.word.localeCompare(b.word));
+
+  if (!words.length) return;
+
+  const esc = v => `"${String(v || '').replace(/"/g, '""')}"`;
+  const rows = [
+    ['word','hint','translation','ipa','example','exampleTranslation','level','topic'].map(esc).join(','),
+    ...words.map(w => [w.word, w.hint||'', w.translation, w.ipa||'', w.example||'', w.exampleTranslation||'', w.level, w.topic].map(esc).join(','))
+  ].join('\r\n');
+
+  const blob = new Blob(['﻿' + rows], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'starred-words.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function copyStarredWords() {
+  const text = [...state.starredIds]
+    .map(id => state.wordsById.get(id))
+    .filter(Boolean)
+    .sort((a, b) => a.word.localeCompare(b.word))
+    .map(w => w.word)
+    .join('\n');
+
+  if (!text) return;
+  const btn = document.getElementById('copyStarredBtn');
+  navigator.clipboard.writeText(text).then(() => {
+    const orig = btn.innerHTML;
+    btn.innerHTML = ic('check') + ' Скопировано';
+    setTimeout(() => { btn.innerHTML = orig; }, 2000);
+  }).catch(() => {
+    prompt('Скопируй вручную:', text);
+  });
+}
+
+// Close modals on overlay click
+function vocabOverlays() {
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => {
+    if (e.target === m) m.classList.remove('show');
+  });
+});
+}
+
+function vocabManage() {
+  var MANAGE_FOR_STUDENTS = true;
+  var m = document.getElementById('manageMenu');
+  if (!m) return;
+  var teacher = new URLSearchParams(location.search).get('teacher') === '1';
+  if (!MANAGE_FOR_STUDENTS && !teacher) { m.hidden = true; return; }
+  document.addEventListener('click', function (e) { if (m.open && !m.contains(e.target)) m.open = false; });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && m.open) { m.open = false; m.querySelector('summary').focus(); }
+  });
+  m.querySelector('.manage-panel').addEventListener('click', function (e) {
+    if (e.target.closest('.manage-item')) m.open = false;
+  });
+}
+
+// ============ Полноэкранная карточка ============
+function renderStudyArea() {
+  _renderStudyAreaBase();
+  applyFullscreen();
+}
+function applyFullscreen() {
+  const area = document.getElementById('studyArea');
+  const root = area && area.closest('.vocab');
+  if (!area || !root) return;
+  let bar = document.getElementById('fsBar');
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = 'fsBar'; bar.className = 'fs-bar';
+    bar.innerHTML = `<button class="btn" onclick="closeCard()">${ic('left')} Темы</button><span class="fs-title" id="fsTitle"></span><span class="fs-tools" id="fsTools"></span>`;
+    root.appendChild(bar);
+  }
+  const tools = document.getElementById('editLockBtn') && document.getElementById('editLockBtn').parentElement;
+  const slot = document.getElementById('fsTools');
+  const on = (state.trainingMode === 'starred' || !!state.currentTopic) && !!area.querySelector('.word-display');
+  area.classList.toggle('fs', on);
+  bar.classList.toggle('on', on);
+  document.body.style.overflow = on ? 'hidden' : '';
+  document.getElementById('fsTitle').textContent = state.trainingMode === 'starred' ? 'Избранное' : (state.currentTopic || '');
+  if (tools) {
+    if (on && tools.parentElement !== slot) { if (!tools._home) { tools._home = document.createComment('tools'); tools.parentElement.insertBefore(tools._home, tools); } slot.appendChild(tools); }
+    else if (!on && tools.parentElement === slot && tools._home && tools._home.parentNode) tools._home.parentNode.insertBefore(tools, tools._home.nextSibling);
+  }
+  if (on) area.scrollTop = 0;
+}
+function closeCard() {
+  if (state.editMode && Object.keys(state.pendingEdits || {}).length && !confirm('Есть несохранённые изменения. Закрыть без сохранения?')) return;
+  try { if (state.isRecording) stopRecord(); } catch (e) {}
+  state.editMode = false; state.pendingEdits = {};
+  state.trainingMode = 'topic'; state.currentTopic = null; state.currentIndex = 0;
+  const fb = document.getElementById('favoritesBtn'); if (fb) fb.classList.remove('primary');
+  renderTopics(); renderStudyArea(); updateLockBtn();
+}
+document.addEventListener('keydown', e => {
+  const area = document.getElementById('studyArea');
+  if (!area || !area.classList.contains('fs')) return;
+  if (document.querySelector('.modal-overlay.show')) return;
+  const t = e.target, typing = t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName);
+  if (e.key === 'Escape') { closeCard(); }
+  else if (!typing && !state.editMode && e.key === 'ArrowRight') nextWord();
+  else if (!typing && !state.editMode && e.key === 'ArrowLeft') prevWord();
+});
+
+// ============ Режимы: My Own (уровень 1) и Words (general-vocab, остальные уровни) ============
+window.VOCAB_MODE = window.VOCAB_MODE || 'own';
+function vocabLevelAllowed(code) {
+  if (window.VOCAB_MODE === 'own') return code === '1';
+  return code !== '1' && code !== 'S' && state.words.some(w => w.level === code);
+}
+function vocabApplyMode() {
+  if (!state.db) return;
+  const root = document.querySelector('.vocab');
+  if (root) root.classList.toggle('mode-own', window.VOCAB_MODE === 'own');
+  if (root) root.classList.toggle('mode-words', window.VOCAB_MODE === 'words');
+  rebuildIndexes(); try { restoreStarredFromLS(); } catch (e) {}
+  vocabGroupToggle();
+  const allowed = LEVELS.map(l => l.code).filter(vocabLevelAllowed);
+  state.trainingMode = 'topic'; state.currentTopic = null; state.currentIndex = 0;
+  const fb = document.getElementById('favoritesBtn'); if (fb) fb.classList.remove('primary');
+  if (!allowed.length) {
+    state.currentLevel = window.VOCAB_MODE === 'own' ? '1' : '3';
+    renderLevelBar(); renderStudyArea();
+    const grid = document.getElementById('topicsGrid');
+    grid.classList.remove('l2-grid');
+    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1">В базе general-vocab.json пока только уровень 1 (те же слова, что в My Own). Слова других уровней появятся здесь автоматически, когда попадут в файл.</div>';
+    return;
+  }
+  if (!allowed.includes(state.currentLevel)) state.currentLevel = allowed[0];
+  if (window.VOCAB_MODE === 'words') { if (window.VOCAB_GROUP === 'prof' && allowed.includes('P')) state.currentLevel = 'P'; else if (window.VOCAB_GROUP === 'texts' && allowed.includes('T')) state.currentLevel = 'T'; else if (state.currentLevel === 'P' || state.currentLevel === 'T') state.currentLevel = allowed[0]; }
+  renderLevelBar(); renderTopics(); renderStudyArea();
+}
+
+window.vocabInit = async function () {
+  try { await window._vocabInit(); }
+  catch (e) {
+    console.error('vocabInit', e);
+    const grid = document.getElementById('topicsGrid');
+    if (grid) grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1">Не удалось открыть локальную базу слов.<br><br><button class="btn" id="vocabReset">Сбросить локальные данные и перезагрузить</button></div>';
+    const b = document.getElementById('vocabReset');
+    if (b) b.onclick = () => { try { indexedDB.deleteDatabase('fyVocabDB'); } catch (x) {} Object.keys(localStorage).filter(k => k.indexOf('fy_') === 0).forEach(k => localStorage.removeItem(k)); setTimeout(() => location.reload(), 300); };
+  }
+};
+
+// ============ Группировка Words: по темам / по частям речи ============
+window.VOCAB_GROUP = (window.FY && FY.store && FY.store.get('grp', 'topic')) || 'topic';
+const VOCAB_POS_ORDER = ['Существительные','Глаголы','Прилагательные','Наречия','Местоимения','Числительные','Предлоги','Союзы','Артикли и определители','Вспомогательные и модальные','Выражения и словосочетания','Междометия','Вопросительные слова'];
+function vocabPosMode() { return window.VOCAB_MODE === 'words' && window.VOCAB_GROUP === 'pos'; }
+function gname(w) { return vocabPosMode() ? (w.pos || 'Без категории') : w.topic; }
+function vocabGroupToggle() {
+  const root = document.querySelector('.vocab'); if (!root) return;
+  let t = document.getElementById('grpToggle');
+  if (!t) { t = document.createElement('div'); t.id = 'grpToggle'; t.className = 'm-chips'; document.getElementById('topicsGrid').insertAdjacentElement('beforebegin', t);
+    t.onclick = e => { const b = e.target.closest('button'); if (!b) return; window.VOCAB_GROUP = b.dataset.g; FY.store.set('grp', b.dataset.g); vocabApplyMode(); }; }
+  t.style.display = window.VOCAB_MODE === 'words' ? '' : 'none';
+  t.innerHTML = ['topic:По темам', 'pos:По частям речи', 'prof:Профессиональные', 'texts:К текстам'].map(x => { const [k, l] = x.split(':'); return `<button data-g="${k}" class="${window.VOCAB_GROUP === k ? 'on' : ''}">${l}</button>`; }).join('');
+  root.classList.toggle('grp-pos', vocabPosMode());
+}

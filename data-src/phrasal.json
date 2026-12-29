@@ -1,0 +1,869 @@
+[
+ {
+  "t": "up · a–h",
+  "x": [
+   ["add up", "складывать, суммировать", "/ˈæd ˈʌp/", "Add the numbers up.", "Сложи числа.", "add to"],
+   ["back up", "поддерживать; делать копию", "/ˈbæk ˈʌp/", "Back your files up.", "Сделай копию файлов.", "back off · back out"],
+   ["blow up", "надувать; взрывать", "/ˈbləʊ ˈʌp/", "Let's blow up the balloons.", "Давай надуем шарики.", "blew, blown | blow away · blow down · blow out"],
+   ["break up", "расставаться", "/ˈbreɪk ˈʌp/", "They broke up last year.", "Они расстались в прошлом году.", "broke, broken | break down · break in · break into · break off · break out · break through"],
+   ["bring up", "воспитывать; поднимать (тему)", "/ˈbrɪŋ ˈʌp/", "Don't bring that up again.", "Не поднимай эту тему снова.", "brought, brought | bring back · bring out"],
+   ["brush up on", "освежить знания", "/ˈbrʌʃ ˈʌp ˈɒn/", "I need to brush up on my English.", "Мне нужно освежить английский.", ""],
+   ["build up", "наращивать, накапливать", "/ˈbɪld ˈʌp/", "Build your strength up slowly.", "Набирайся сил постепенно.", "built, built"],
+   ["call up", "позвонить", "/ˈkɔːl ˈʌp/", "Call me up tonight.", "Позвони мне вечером.", "call back · call for · call off · call on"],
+   ["catch up", "догонять, наверстывать", "/ˈkætʃ ˈʌp/", "Go on, I'll catch up.", "Идите, я догоню.", "caught, caught | catch on · catch up on · catch up with"],
+   ["catch up on", "наверстать (дела, сон)", "/ˈkætʃ ˈʌp ˈɒn/", "I need to catch up on sleep.", "Мне надо отоспаться.", "caught, caught | catch on · catch up · catch up with"],
+   ["catch up with", "догнать кого-то", "/ˈkætʃ ˈʌp ˈwɪð/", "Run and catch up with them.", "Беги и догони их.", "caught, caught | catch on · catch up · catch up on"],
+   ["chat up", "заигрывать, флиртовать", "/ˈtʃæt ˈʌp/", "He tried to chat her up.", "Он пытался с ней заигрывать.", ""],
+   ["check up on", "проверять, как дела у", "/ˈtʃɛk ˈʌp ˈɒn/", "Mum always checks up on me.", "Мама всегда меня проверяет.", "check in · check into · check out"],
+   ["cheer up", "подбодрить, развеселить", "/ˈtʃiə ˈʌp/", "This song will cheer you up.", "Эта песня поднимет тебе настроение.", "cheer on"],
+   ["clean up", "убирать", "/ˈkliːn ˈʌp/", "Clean up your room.", "Прибери свою комнату.", "clean out"],
+   ["clear up", "прояснить; проясняться", "/ˈkliə ˈʌp/", "Let me clear this up.", "Давайте я это проясню.", "clear away"],
+   [
+    "come up",
+    "возникать",
+    "/ˈkʌm ˈʌp/",
+    "A problem has come up.",
+    "Возникла проблема.",
+    "came, come | come about · come across · come along · come around · come back · come between · come by · come down · come down to · come down with · come from · come in · come in for · come into · come off · come on · come out · come out of · come over · come through · come to · come under · come up against · come up with"
+   ],
+   [
+    "come up against",
+    "столкнуться с (трудностью)",
+    "/ˈkʌm ˈʌp əˈɡɛnst/",
+    "We came up against a problem.",
+    "Мы столкнулись с проблемой.",
+    "came, come | come about · come across · come along · come around · come back · come between · come by · come down · come down to · come down with · come from · come in · come in for · come into · come off · come on · come out · come out of · come over · come through · come to · come under · come up · come up with"
+   ],
+   [
+    "come up with",
+    "придумать",
+    "/ˈkʌm ˈʌp ˈwɪð/",
+    "She came up with a great idea.",
+    "Она придумала отличную идею.",
+    "came, come | come about · come across · come along · come around · come back · come between · come by · come down · come down to · come down with · come from · come in · come in for · come into · come off · come on · come out · come out of · come over · come through · come to · come under · come up · come up against"
+   ],
+   ["get up", "вставать (с постели)", "/ˈɡɛt ˈʌp/", "I get up at seven.", "Я встаю в семь.", "got, got/gotten | get across · get along · get around · get around to · get at · get away · get away with · get back · get back to · get down · get down to · get in · get into · get off · get on · get on with · get out · get out of · get over · get through · get through to · get to · get together"],
+   ["give up", "бросать, сдаваться", "/ˈɡɪv ˈʌp/", "Never give up.", "Никогда не сдавайся.", "gave, given | give away · give back · give in · give out"],
+   ["go up", "расти, повышаться", "/ˈɡəʊ ˈʌp/", "Prices went up again.", "Цены снова выросли.", "went, gone | go ahead · go away · go back · go by · go down · go for · go in · go off · go on · go out · go over · go through"],
+   ["grow up", "вырастать, взрослеть", "/ˈɡrəʊ ˈʌp/", "I grew up in a village.", "Я вырос в деревне.", "grew, grown"],
+   ["hang up", "вешать; положить трубку", "/ˈhæŋ ˈʌp/", "Hang your coat up.", "Повесь пальто.", "hung, hung | hang around · hang on · hang out"],
+   ["heat up", "разогревать", "/ˈhiːt ˈʌp/", "Heat the soup up.", "Разогрей суп.", ""],
+   ["hold up", "задерживать; поднимать", "/ˈhəʊld ˈʌp/", "Traffic held us up.", "Пробки нас задержали.", "held, held | hold against · hold back · hold down · hold off · hold on · hold onto · hold out"]
+  ]
+ },
+ {
+  "t": "up · h–s",
+  "x": [
+   ["hurry up", "спешить; торопить", "/ˈhʌri ˈʌp/", "Hurry up, we're late!", "Поторопись, мы опаздываем!", ""],
+   ["keep up", "поддерживать (уровень)", "/ˈkiːp ˈʌp/", "Keep up the good work.", "Так держать.", "kept, kept | keep at · keep away · keep back · keep down · keep from · keep in · keep off · keep on · keep out · keep to · keep up with"],
+   ["keep up with", "не отставать от", "/ˈkiːp ˈʌp ˈwɪð/", "I can't keep up with you.", "Я за тобой не успеваю.", "kept, kept | keep at · keep away · keep back · keep down · keep from · keep in · keep off · keep on · keep out · keep to · keep up"],
+   ["lead up to", "предшествовать, подводить к", "/liːd ʌp tuː/", "The days leading up to the exam were hard.", "Дни перед экзаменом были тяжёлыми.", "led, led | lead to"],
+   ["line up", "выстраивать(ся) в ряд", "/ˈlaɪn ˈʌp/", "Line up by the door.", "Постройтесь у двери.", ""],
+   ["live up to", "соответствовать (ожиданиям)", "/lɪv ʌp tuː/", "The film lived up to my hopes.", "Фильм оправдал мои надежды.", "live for · live on · live through · live together · live with"],
+   ["look up", "искать (в словаре); поднять глаза", "/ˈlʊk ˈʌp/", "Look the word up.", "Посмотри это слово в словаре.", "look after · look ahead · look around · look at · look back · look down on · look forward to · look into · look on · look out · look over · look through · look up to · look upon"],
+   ["look up to", "уважать, равняться на", "/ˈlʊk ˈʌp ˈtuː/", "I look up to my father.", "Я равняюсь на отца.", "look after · look ahead · look around · look at · look back · look down on · look forward to · look into · look on · look out · look over · look through · look up · look upon"],
+   ["loosen up", "расслабиться; размяться", "/ˈluːsən ˈʌp/", "Loosen up before the game.", "Разомнись перед игрой.", ""],
+   ["make up", "выдумывать; составлять", "/ˈmeɪk ˈʌp/", "He made up a story.", "Он выдумал историю.", "made, made | make for · make into · make of · make out · make up for"],
+   ["make up for", "компенсировать", "/ˈmeɪk ˈʌp ˈfɔː/", "I'll make up for lost time.", "Я наверстаю упущенное время.", "made, made | make for · make into · make of · make out · make up"],
+   ["mess up", "испортить, напутать", "/ˈmɛs ˈʌp/", "I messed up the test.", "Я завалил тест.", "mess around · mess around with"],
+   ["mix up", "путать", "/ˈmɪks ˈʌp/", "I always mix the twins up.", "Я всегда путаю близнецов.", ""],
+   ["mount up", "накапливаться", "/ˈmaʊnt ˈʌp/", "The bills are mounting up.", "Счета накапливаются.", ""],
+   ["open up", "открывать(ся)", "/ˈəʊpən ˈʌp/", "He never opens up about his feelings.", "Он никогда не говорит о своих чувствах.", ""],
+   ["pack up", "упаковывать вещи", "/ˈpæk ˈʌp/", "Pack your things up.", "Собери свои вещи.", ""],
+   ["patch up", "залатать; помириться", "/ˈpætʃ ˈʌp/", "They patched up their friendship.", "Они восстановили дружбу.", ""],
+   ["pick up", "поднимать; забирать", "/ˈpɪk ˈʌp/", "I'll pick you up at five.", "Я заеду за тобой в пять.", "pick on"],
+   ["pile up", "накапливаться грудой", "/ˈpaɪl ˈʌp/", "Dirty plates piled up.", "Накопилась гора грязных тарелок.", ""],
+   ["pull up", "подъехать и остановиться", "/ˈpʊl ˈʌp/", "A taxi pulled up outside.", "У дома остановилось такси.", "pull down · pull in · pull into · pull out · pull over"],
+   ["put up", "вешать; возводить; приютить", "/pʊt ʌp/", "We put up a tent.", "Мы поставили палатку.", "put, put | put aside · put away · put back · put down · put forward · put off · put on · put out · put through · put together · put up with"],
+   ["put up with", "терпеть, мириться с", "/pʊt ʌp wɪð/", "I can't put up with this noise.", "Я не могу терпеть этот шум.", "put, put | put aside · put away · put back · put down · put forward · put off · put on · put out · put through · put together · put up"],
+   ["run up against", "наткнуться на (преграду)", "/ˈrʌn ˈʌp əˈɡɛnst/", "We ran up against some rules.", "Мы упёрлись в некоторые правила.", "ran, run | run around · run away · run down · run into · run on · run out · run over · run through"],
+   ["set up", "основывать, устраивать", "/ˈsɛt ˈʌp/", "They set up a company.", "Они основали компанию.", "set, set | set aside · set back · set off · set out"],
+   ["shake up", "встряхнуть, преобразовать", "/ˈʃeɪk ˈʌp/", "The new boss shook things up.", "Новый начальник всё перетряхнул.", "shook, shaken | shake off"],
+   ["show up", "появляться", "/ˈʃəʊ ˈʌp/", "She didn't show up.", "Она не пришла.", "showed, shown | show around · show off"]
+  ]
+ },
+ {
+  "t": "up · s–w",
+  "x": [
+   ["shut up", "замолчать (грубо)", "/ˈʃʌt ˈʌp/", "He told me to shut up.", "Он велел мне замолчать.", "shut, shut | shut down"],
+   ["sign up", "записаться", "/ˈsaɪn ˈʌp/", "I signed up for a course.", "Я записался на курс.", ""],
+   ["slip up", "ошибиться, оплошать", "/ˈslɪp ˈʌp/", "I slipped up on the date.", "Я напутал с датой.", "slip away · slip out"],
+   ["soak up", "впитывать", "/ˈsəʊk ˈʌp/", "We sat soaking up the sun.", "Мы сидели и грелись на солнце.", ""],
+   ["speak up", "говорить громче", "/ˈspiːk ˈʌp/", "Speak up, I can't hear you.", "Говорите громче, я не слышу.", "spoke, spoken"],
+   ["split up", "расставаться; разделяться", "/ˈsplɪt ˈʌp/", "Let's split up and search.", "Давайте разделимся и поищем.", "split, split"],
+   ["spring up", "быстро возникать", "/ˈsprɪŋ ˈʌp/", "New cafés sprang up everywhere.", "Повсюду выросли новые кафе.", "sprang, sprung | spring from"],
+   ["stand up", "вставать (на ноги)", "/ˈstænd ˈʌp/", "Please stand up.", "Встаньте, пожалуйста.", "stood, stood | stand back · stand by · stand for · stand in · stand out · stand up for · stand up to"],
+   ["stand up for", "отстаивать, заступаться", "/ˈstænd ˈʌp ˈfɔː/", "Stand up for your rights.", "Отстаивай свои права.", "stood, stood | stand back · stand by · stand for · stand in · stand out · stand up · stand up to"],
+   ["stand up to", "давать отпор", "/ˈstænd ˈʌp ˈtuː/", "She stood up to her boss.", "Она дала отпор начальнику.", "stood, stood | stand back · stand by · stand for · stand in · stand out · stand up · stand up for"],
+   ["stay up", "не ложиться спать", "/ˈsteɪ ˈʌp/", "I stayed up late.", "Я поздно лёг.", "stay away from · stay behind · stay on · stay out · stay out of · stay over"],
+   ["stick up for", "заступаться за", "/ˈstɪk ˈʌp ˈfɔː/", "He always sticks up for me.", "Он всегда за меня заступается.", "stuck, stuck | stick by · stick out · stick to · stick together · stick with"],
+   ["stir up", "разжигать, вызывать", "/ˈstɜː ˈʌp/", "He likes to stir up trouble.", "Он любит мутить воду.", ""],
+   ["store up", "запасать, накапливать", "/ˈstɔː ˈʌp/", "Squirrels store up nuts.", "Белки запасают орехи.", ""],
+   ["sum up", "подводить итог", "/ˈsʌm ˈʌp/", "Let me sum up.", "Позвольте подвести итог.", ""],
+   ["take up", "заняться; занимать (место)", "/ˈteɪk ˈʌp/", "I took up yoga.", "Я занялся йогой.", "took, taken | take after · take around · take away · take down · take in · take off · take on · take out · take over · take to"],
+   ["tear up", "порвать в клочья", "/teər ʌp/", "She tore the letter up.", "Она порвала письмо.", "tore, torn | tear apart · tear down"],
+   ["throw up", "тошнить (разг.)", "/ˈθrəʊ ˈʌp/", "The baby threw up.", "Малыша вырвало.", "threw, thrown | throw away · throw into · throw out"],
+   ["tie up", "связывать", "/ˈtaɪ ˈʌp/", "Tie the boat up.", "Привяжи лодку.", ""],
+   ["turn up", "прибавить; объявиться", "/ˈtɜːn ˈʌp/", "Turn the radio up.", "Сделай радио погромче.", "turn back · turn down · turn into · turn off · turn on · turn out · turn to"],
+   ["use up", "израсходовать", "/juːz ʌp/", "We used up all the sugar.", "Мы израсходовали весь сахар.", ""],
+   ["wake up", "просыпаться; будить", "/ˈweɪk ˈʌp/", "Wake me up at seven.", "Разбуди меня в семь.", "woke, woken"],
+   ["wash up", "умываться; мыть посуду", "/ˈwɒʃ ˈʌp/", "I'll wash up after dinner.", "Я помою посуду после ужина.", ""],
+   ["wrap up", "заворачивать; тепло одеться", "/ˈræp ˈʌp/", "Wrap up warm.", "Оденься потеплее.", ""],
+   ["write up", "оформить в виде текста", "/ˈraɪt ˈʌp/", "I'll write up my notes.", "Я оформлю свои записи.", "wrote, written | write down · write off"]
+  ]
+ },
+ {
+  "t": "out · b–m",
+  "x": [
+   ["back out", "отказаться (от обещания)", "/ˈbæk ˈaʊt/", "He backed out at the last minute.", "Он отказался в последний момент.", "back off · back up"],
+   ["blow out", "задувать", "/ˈbləʊ ˈaʊt/", "Blow the candles out.", "Задуй свечи.", "blew, blown | blow away · blow down · blow up"],
+   ["break out", "вспыхнуть, начаться", "/ˈbreɪk ˈaʊt/", "A fire broke out at night.", "Ночью вспыхнул пожар.", "broke, broken | break down · break in · break into · break off · break through · break up"],
+   ["bring out", "выпускать (новинку)", "/ˈbrɪŋ ˈaʊt/", "They brought out a new model.", "Они выпустили новую модель.", "brought, brought | bring back · bring up"],
+   ["burn out", "выгореть, переутомиться", "/ˈbɜːn ˈaʊt/", "Rest, or you will burn out.", "Отдыхай, а то выгоришь.", "burn down"],
+   ["burst out", "внезапно начать (смеяться)", "/ˈbɜːst ˈaʊt/", "We all burst out laughing.", "Мы все расхохотались.", "burst, burst | burst into"],
+   ["carry out", "выполнять, проводить", "/ˈkæri ˈaʊt/", "We carried out a survey.", "Мы провели опрос.", "carry away · carry on"],
+   ["check out", "проверить, посмотреть; выселиться", "/ˈtʃɛk ˈaʊt/", "Check this website out.", "Загляни на этот сайт.", "check in · check into · check up on"],
+   ["chill out", "расслабиться (разг.)", "/ˈtʃɪl ˈaʊt/", "Let's chill out at home.", "Давай отдохнём дома.", ""],
+   ["clean out", "вычистить внутри", "/ˈkliːn ˈaʊt/", "Clean the fridge out.", "Вычисти холодильник.", "clean up"],
+   [
+    "come out",
+    "выходить (о книге, фильме)",
+    "/ˈkʌm ˈaʊt/",
+    "The film comes out in May.",
+    "Фильм выходит в мае.",
+    "came, come | come about · come across · come along · come around · come back · come between · come by · come down · come down to · come down with · come from · come in · come in for · come into · come off · come on · come out of · come over · come through · come to · come under · come up · come up against · come up with"
+   ],
+   [
+    "come out of",
+    "выйти из, получиться из",
+    "/ˈkʌm ˈaʊt ˈɒv/",
+    "Nothing came out of the meeting.",
+    "Встреча ничего не дала.",
+    "came, come | come about · come across · come along · come around · come back · come between · come by · come down · come down to · come down with · come from · come in · come in for · come into · come off · come on · come out · come over · come through · come to · come under · come up · come up against · come up with"
+   ],
+   ["get out", "выходить, выбираться", "/ˈɡɛt ˈaʊt/", "Get out of the car.", "Выйди из машины.", "got, got/gotten | get across · get along · get around · get around to · get at · get away · get away with · get back · get back to · get down · get down to · get in · get into · get off · get on · get on with · get out of · get over · get through · get through to · get to · get together · get up"],
+   [
+    "get out of",
+    "увильнуть от",
+    "/ˈɡɛt ˈaʊt ˈɒv/",
+    "He got out of washing the dishes.",
+    "Он увильнул от мытья посуды.",
+    "got, got/gotten | get across · get along · get around · get around to · get at · get away · get away with · get back · get back to · get down · get down to · get in · get into · get off · get on · get on with · get out · get over · get through · get through to · get to · get together · get up"
+   ],
+   ["give out", "раздавать", "/ˈɡɪv ˈaʊt/", "The teacher gave out the tests.", "Учитель раздал тесты.", "gave, given | give away · give back · give in · give up"],
+   ["go out", "выходить, гулять", "/ˈɡəʊ ˈaʊt/", "Let's go out tonight.", "Давай сходим куда-нибудь вечером.", "went, gone | go ahead · go away · go back · go by · go down · go for · go in · go off · go on · go over · go through · go up"],
+   ["hand out", "раздавать", "/ˈhænd ˈaʊt/", "Please hand out the copies.", "Раздайте, пожалуйста, копии.", "hand down · hand in · hand over"],
+   ["hang out", "проводить время (разг.)", "/ˈhæŋ ˈaʊt/", "I hang out with friends.", "Я провожу время с друзьями.", "hung, hung | hang around · hang on · hang up"],
+   ["help out", "выручать", "/ˈhɛlp ˈaʊt/", "Can you help me out?", "Можешь меня выручить?", ""],
+   ["hold out", "протягивать; держаться", "/ˈhəʊld ˈaʊt/", "He held out his hand.", "Он протянул руку.", "held, held | hold against · hold back · hold down · hold off · hold on · hold onto · hold up"],
+   ["keep out", "не впускать", "/ˈkiːp ˈaʊt/", "Close the window to keep the noise out.", "Закрой окно, чтобы не было шума.", "kept, kept | keep at · keep away · keep back · keep down · keep from · keep in · keep off · keep on · keep to · keep up · keep up with"],
+   ["kick out", "выгонять (разг.)", "/ˈkɪk ˈaʊt/", "They kicked him out of the club.", "Его выгнали из клуба.", "kick in · kick off"],
+   ["knock out", "выбить из соревнования", "/ˈnɒk ˈaʊt/", "Our team was knocked out early.", "Наша команда рано выбыла.", "knock down · knock over"],
+   ["lay out", "раскладывать; излагать", "/ˈleɪ ˈaʊt/", "Lay the map out on the table.", "Разложи карту на столе.", "laid, laid | lay off"],
+   ["leave out", "пропускать, не включать", "/ˈliːv ˈaʊt/", "You left out a word.", "Ты пропустил слово.", "left, left | leave behind"],
+   ["let out", "выпускать", "/ˈlɛt ˈaʊt/", "Let the cat out.", "Выпусти кошку.", "let, let | let down · let off"],
+   ["lock out", "запереть снаружи", "/ˈlɒk ˈaʊt/", "I locked myself out.", "Я захлопнул дверь и остался снаружи.", "lock in"],
+   ["log out", "выйти из аккаунта", "/ˈlɒɡ ˈaʊt/", "Log out when you finish.", "Выйдите, когда закончите.", "log in · log off · log on"],
+   ["look out", "беречься, остерегаться", "/ˈlʊk ˈaʊt/", "Look out! A car!", "Осторожно! Машина!", "look after · look ahead · look around · look at · look back · look down on · look forward to · look into · look on · look over · look through · look up · look up to · look upon"],
+   ["make out", "разобрать, различить", "/ˈmeɪk ˈaʊt/", "I can't make out the words.", "Не могу разобрать слова.", "made, made | make for · make into · make of · make up · make up for"]
+  ]
+ },
+ {
+  "t": "out · m–w",
+  "x": [
+   ["miss out", "упустить (шанс)", "/ˈmɪs ˈaʊt/", "Come, or you'll miss out.", "Приходи, а то многое пропустишь.", ""],
+   ["move out", "съезжать (из жилья)", "/ˈmuːv ˈaʊt/", "He moved out in June.", "Он съехал в июне.", "move in · move on"],
+   ["pass out", "терять сознание", "/ˈpɑːs ˈaʊt/", "He passed out from the heat.", "Он потерял сознание от жары.", "pass around · pass away · pass on"],
+   ["point out", "указывать, отмечать", "/ˈpɔɪnt ˈaʊt/", "He pointed out my mistake.", "Он указал на мою ошибку.", ""],
+   ["pour out", "наливать; изливать", "/ˈpɔː ˈaʊt/", "Pour the tea out.", "Разлей чай.", ""],
+   ["pull out", "вытаскивать; отъезжать", "/ˈpʊl ˈaʊt/", "She pulled out her phone.", "Она достала телефон.", "pull down · pull in · pull into · pull over · pull up"],
+   ["put out", "тушить; публиковать", "/pʊt aʊt/", "They put the fire out.", "Они потушили огонь.", "put, put | put aside · put away · put back · put down · put forward · put off · put on · put through · put together · put up · put up with"],
+   ["read out", "читать вслух", "/riːd aʊt/", "Read the names out.", "Зачитайте имена.", "read, read | read over · read through"],
+   ["rule out", "исключать (вариант)", "/ˈruːl ˈaʊt/", "We can't rule that out.", "Мы не можем этого исключить.", ""],
+   ["run out", "заканчиваться", "/ˈrʌn ˈaʊt/", "We have run out of milk.", "У нас закончилось молоко.", "ran, run | run around · run away · run down · run into · run on · run over · run through · run up against"],
+   ["sell out", "распродаваться", "/ˈsɛl ˈaʊt/", "The tickets sold out fast.", "Билеты быстро раскупили.", "sold, sold"],
+   ["send out", "рассылать", "/ˈsɛnd ˈaʊt/", "We sent out the invitations.", "Мы разослали приглашения.", "sent, sent | send back · send for · send off"],
+   ["set out", "отправиться; изложить", "/ˈsɛt ˈaʊt/", "She set out to find a job.", "Она взялась искать работу.", "set, set | set aside · set back · set off · set up"],
+   ["sketch out", "набросать в общих чертах", "/ˈskɛtʃ ˈaʊt/", "He sketched out his idea.", "Он набросал свою идею.", ""],
+   ["slip out", "вырваться (о словах); выскользнуть", "/ˈslɪp ˈaʊt/", "The secret just slipped out.", "Секрет нечаянно вырвался.", "slip away · slip up"],
+   ["sort out", "разобрать, уладить", "/ˈsɔːt ˈaʊt/", "I'll sort it out.", "Я с этим разберусь.", ""],
+   ["spread out", "раскинуть(ся), рассредоточиться", "/ˈsprɛd ˈaʊt/", "Spread out the blanket.", "Расстели покрывало.", "spread, spread"],
+   ["stand out", "выделяться", "/ˈstænd ˈaʊt/", "Her red coat stands out.", "Её красное пальто бросается в глаза.", "stood, stood | stand back · stand by · stand for · stand in · stand up · stand up for · stand up to"],
+   ["start out", "начинать путь", "/ˈstɑːt ˈaʊt/", "He started out as a waiter.", "Он начинал официантом.", "start off"],
+   ["stay out", "не возвращаться домой", "/ˈsteɪ ˈaʊt/", "Don't stay out late.", "Не гуляй допоздна.", "stay away from · stay behind · stay on · stay out of · stay over · stay up"],
+   ["stay out of", "не вмешиваться в", "/ˈsteɪ ˈaʊt ˈɒv/", "Stay out of this.", "Не вмешивайся в это.", "stay away from · stay behind · stay on · stay out · stay over · stay up"],
+   ["stick out", "торчать; высовывать", "/ˈstɪk ˈaʊt/", "Don't stick your tongue out.", "Не показывай язык.", "stuck, stuck | stick by · stick to · stick together · stick up for · stick with"],
+   ["take out", "вынимать; сводить куда-то", "/ˈteɪk ˈaʊt/", "Take the rubbish out.", "Вынеси мусор.", "took, taken | take after · take around · take away · take down · take in · take off · take on · take over · take to · take up"],
+   ["throw out", "выбрасывать; выгонять", "/ˈθrəʊ ˈaʊt/", "Throw out the old papers.", "Выбрось старые бумаги.", "threw, thrown | throw away · throw into · throw up"],
+   ["try out", "опробовать", "/ˈtraɪ ˈaʊt/", "Try out the new app.", "Опробуй новое приложение.", "try on"],
+   ["turn out", "оказываться", "/ˈtɜːn ˈaʊt/", "It turned out to be true.", "Это оказалось правдой.", "turn back · turn down · turn into · turn off · turn on · turn to · turn up"],
+   ["watch out", "быть осторожным", "/ˈwɒtʃ ˈaʊt/", "Watch out, it's hot!", "Осторожно, горячо!", ""],
+   ["wear out", "изнашивать; изматывать", "/weər aʊt/", "The kids wore me out.", "Дети меня вымотали.", "wore, worn | wear off"],
+   ["wipe out", "уничтожить, стереть", "/ˈwaɪp ˈaʊt/", "The flood wiped out the crops.", "Наводнение уничтожило урожай.", ""],
+   ["work out", "тренироваться; решить; получиться", "/ˈwɜːk ˈaʊt/", "I work out twice a week.", "Я тренируюсь два раза в неделю.", "work at · work on"]
+  ]
+ },
+ {
+  "t": "off · b–r",
+  "x": [
+   ["back off", "отступить, отстать", "/ˈbæk ˈɒf/", "Back off and give her time.", "Отойди и дай ей время.", "back out · back up"],
+   ["break off", "отламывать; прерывать", "/ˈbreɪk ˈɒf/", "He broke off a piece of bread.", "Он отломил кусок хлеба.", "broke, broken | break down · break in · break into · break out · break through · break up"],
+   ["call off", "отменять", "/ˈkɔːl ˈɒf/", "They called the match off.", "Матч отменили.", "call back · call for · call on · call up"],
+   ["close off", "перекрывать", "/kləʊz ɒf/", "Police closed the street off.", "Полиция перекрыла улицу.", "close down · close in"],
+   [
+    "come off",
+    "отваливаться, отрываться",
+    "/ˈkʌm ˈɒf/",
+    "A button came off my coat.",
+    "От пальто оторвалась пуговица.",
+    "came, come | come about · come across · come along · come around · come back · come between · come by · come down · come down to · come down with · come from · come in · come in for · come into · come on · come out · come out of · come over · come through · come to · come under · come up · come up against · come up with"
+   ],
+   [
+    "get off",
+    "выходить (из транспорта)",
+    "/ˈɡɛt ˈɒf/",
+    "We get off at the next stop.",
+    "Мы выходим на следующей.",
+    "got, got/gotten | get across · get along · get around · get around to · get at · get away · get away with · get back · get back to · get down · get down to · get in · get into · get on · get on with · get out · get out of · get over · get through · get through to · get to · get together · get up"
+   ],
+   ["go off", "срабатывать; портиться", "/ˈɡəʊ ˈɒf/", "My alarm went off at six.", "Будильник зазвонил в шесть.", "went, gone | go ahead · go away · go back · go by · go down · go for · go in · go on · go out · go over · go through · go up"],
+   ["head off", "отправляться", "/ˈhɛd ˈɒf/", "I'd better head off now.", "Мне пора идти.", "head for"],
+   ["hit off", "сразу поладить (hit it off)", "/ˈhɪt ˈɒf/", "We hit it off at once.", "Мы сразу поладили.", "hit, hit"],
+   ["hold off", "отложить, повременить", "/ˈhəʊld ˈɒf/", "Hold off buying it for now.", "Пока повремени с покупкой.", "held, held | hold against · hold back · hold down · hold on · hold onto · hold out · hold up"],
+   ["keep off", "не ходить по; не подпускать", "/ˈkiːp ˈɒf/", "Keep off the grass.", "По газонам не ходить.", "kept, kept | keep at · keep away · keep back · keep down · keep from · keep in · keep on · keep out · keep to · keep up · keep up with"],
+   ["kick off", "начинать(ся)", "/ˈkɪk ˈɒf/", "The match kicks off at five.", "Матч начинается в пять.", "kick in · kick out"],
+   ["lay off", "увольнять (по сокращению)", "/ˈleɪ ˈɒf/", "The firm laid off fifty workers.", "Фирма сократила пятьдесят рабочих.", "laid, laid | lay out"],
+   ["let off", "отпустить без наказания", "/ˈlɛt ˈɒf/", "The teacher let him off.", "Учитель его простил.", "let, let | let down · let out"],
+   ["log off", "выйти из системы", "/ˈlɒɡ ˈɒf/", "Don't forget to log off.", "Не забудь выйти из системы.", "log in · log on · log out"],
+   ["pay off", "выплатить; окупиться", "/ˈpeɪ ˈɒf/", "Your hard work will pay off.", "Твой труд окупится.", "paid, paid | pay back"],
+   ["put off", "откладывать (на потом)", "/pʊt ɒf/", "Don't put it off.", "Не откладывай это.", "put, put | put aside · put away · put back · put down · put forward · put on · put out · put through · put together · put up · put up with"],
+   ["rip off", "обдирать (брать лишнее)", "/ˈrɪp ˈɒf/", "That shop ripped me off.", "В том магазине меня обобрали.", ""]
+  ]
+ },
+ {
+  "t": "off · s–w",
+  "x": [
+   ["scare off", "спугнуть, отпугнуть", "/ˈskeə ˈɒf/", "High prices scare people off.", "Высокие цены отпугивают людей.", "scare away"],
+   ["seal off", "оцеплять", "/ˈsiːl ˈɒf/", "Police sealed off the area.", "Полиция оцепила район.", ""],
+   ["see off", "провожать", "/ˈsiː ˈɒf/", "We saw her off at the airport.", "Мы проводили её в аэропорту.", "saw, seen | see through · see to"],
+   ["send off", "отправлять (почтой)", "/ˈsɛnd ˈɒf/", "I sent the form off yesterday.", "Я вчера отправил анкету.", "sent, sent | send back · send for · send out"],
+   ["set off", "отправляться в путь", "/ˈsɛt ˈɒf/", "We set off early.", "Мы рано отправились в путь.", "set, set | set aside · set back · set out · set up"],
+   ["shake off", "избавиться от", "/ˈʃeɪk ˈɒf/", "I can't shake off this cold.", "Никак не отделаюсь от простуды.", "shook, shaken | shake up"],
+   ["show off", "хвастаться", "/ˈʃəʊ ˈɒf/", "He likes to show off.", "Он любит порисоваться.", "showed, shown | show around · show up"],
+   ["start off", "начинать", "/ˈstɑːt ˈɒf/", "Let's start off with a song.", "Начнём с песни.", "start out"],
+   ["switch off", "выключать", "/ˈswɪtʃ ˈɒf/", "Switch the light off.", "Выключи свет.", "switch on"],
+   ["take off", "снимать; взлетать", "/ˈteɪk ˈɒf/", "The plane took off.", "Самолёт взлетел.", "took, taken | take after · take around · take away · take down · take in · take on · take out · take over · take to · take up"],
+   ["tell off", "отчитывать, ругать", "/ˈtɛl ˈɒf/", "The teacher told us off.", "Учитель нас отчитал.", "told, told"],
+   ["tip off", "тайно предупредить", "/ˈtɪp ˈɒf/", "Someone tipped off the press.", "Кто-то предупредил прессу.", ""],
+   ["top off", "долить; завершить", "/ˈtɒp ˈɒf/", "We topped off the meal with cake.", "Мы завершили обед тортом.", ""],
+   ["trail off", "затихать (о голосе)", "/ˈtreɪl ˈɒf/", "His voice trailed off.", "Его голос затих.", ""],
+   ["turn off", "выключать", "/ˈtɜːn ˈɒf/", "Turn it off.", "Выключи это.", "turn back · turn down · turn into · turn on · turn out · turn to · turn up"],
+   ["wear off", "проходить (об эффекте)", "/weər ɒf/", "The pain will wear off.", "Боль пройдёт.", "wore, worn | wear out"],
+   ["write off", "списать, счесть безнадёжным", "/ˈraɪt ˈɒf/", "Don't write him off yet.", "Не списывай его пока со счетов.", "wrote, written | write down · write up"]
+  ]
+ },
+ {
+  "t": "on · b–l",
+  "x": [
+   ["base on", "основывать на", "/ˈbeɪs ˈɒn/", "The film is based on a true story.", "Фильм основан на реальной истории.", ""],
+   ["call on", "призывать; навещать", "/ˈkɔːl ˈɒn/", "I call on everyone to help.", "Я призываю всех помочь.", "call back · call for · call off · call up"],
+   ["carry on", "продолжать", "/ˈkæri ˈɒn/", "Carry on with your work.", "Продолжайте работать.", "carry away · carry out"],
+   ["catch on", "становиться популярным; понимать", "/ˈkætʃ ˈɒn/", "The new song caught on fast.", "Новая песня быстро стала популярной.", "caught, caught | catch up · catch up on · catch up with"],
+   ["cheat on", "изменять (партнёру)", "/ˈtʃiːt ˈɒn/", "He cheated on his girlfriend.", "Он изменил своей девушке.", ""],
+   ["cheer on", "подбадривать (криками)", "/ˈtʃiə ˈɒn/", "We cheered our team on.", "Мы болели за свою команду.", "cheer up"],
+   [
+    "come on",
+    "давай! ну же!",
+    "/ˈkʌm ˈɒn/",
+    "Come on, we're late!",
+    "Давай, мы опаздываем!",
+    "came, come | come about · come across · come along · come around · come back · come between · come by · come down · come down to · come down with · come from · come in · come in for · come into · come off · come out · come out of · come over · come through · come to · come under · come up · come up against · come up with"
+   ],
+   ["get on", "садиться (в транспорт)", "/ˈɡɛt ˈɒn/", "Get on the bus.", "Садись в автобус.", "got, got/gotten | get across · get along · get around · get around to · get at · get away · get away with · get back · get back to · get down · get down to · get in · get into · get off · get on with · get out · get out of · get over · get through · get through to · get to · get together · get up"],
+   [
+    "get on with",
+    "ладить; продолжать (дело)",
+    "/ˈɡɛt ˈɒn ˈwɪð/",
+    "Get on with your homework.",
+    "Продолжай делать уроки.",
+    "got, got/gotten | get across · get along · get around · get around to · get at · get away · get away with · get back · get back to · get down · get down to · get in · get into · get off · get on · get out · get out of · get over · get through · get through to · get to · get together · get up"
+   ],
+   ["go on", "продолжать(ся); происходить", "/ˈɡəʊ ˈɒn/", "What's going on?", "Что происходит?", "went, gone | go ahead · go away · go back · go by · go down · go for · go in · go off · go out · go over · go through · go up"],
+   ["hang on", "подождать (разг.)", "/ˈhæŋ ˈɒn/", "Hang on a minute.", "Подожди минутку.", "hung, hung | hang around · hang out · hang up"],
+   ["have on", "быть одетым в", "/hæv ɒn/", "She had a red dress on.", "На ней было красное платье.", "had, had"],
+   ["hold on", "подождать", "/ˈhəʊld ˈɒn/", "Hold on, I'm coming.", "Подожди, я иду.", "held, held | hold against · hold back · hold down · hold off · hold onto · hold out · hold up"],
+   ["insist on", "настаивать на", "/ɪnˈsɪst ˈɒn/", "He insisted on paying.", "Он настоял, что заплатит.", ""],
+   ["keep on", "продолжать (делать)", "/ˈkiːp ˈɒn/", "He kept on talking.", "Он всё говорил и говорил.", "kept, kept | keep at · keep away · keep back · keep down · keep from · keep in · keep off · keep out · keep to · keep up · keep up with"],
+   ["lean on", "опираться на", "/ˈliːn ˈɒn/", "You can lean on me.", "Можешь на меня положиться.", "leaned, leaned"],
+   ["live on", "жить на; питаться", "/lɪv ɒn/", "You can't live on bread alone.", "На одном хлебе не проживёшь.", "live for · live through · live together · live up to · live with"]
+  ]
+ },
+ {
+  "t": "on · l–w",
+  "x": [
+   ["log on", "войти в систему", "/ˈlɒɡ ˈɒn/", "I can't log on today.", "Сегодня я не могу войти в систему.", "log in · log off · log out"],
+   ["look on", "считать, рассматривать как", "/ˈlʊk ˈɒn/", "I look on him as a friend.", "Я считаю его другом.", "look after · look ahead · look around · look at · look back · look down on · look forward to · look into · look out · look over · look through · look up · look up to · look upon"],
+   ["move on", "двигаться дальше", "/ˈmuːv ˈɒn/", "Let's move on to the next topic.", "Перейдём к следующей теме.", "move in · move out"],
+   ["pass on", "передавать (сообщение)", "/ˈpɑːs ˈɒn/", "I'll pass the message on.", "Я передам сообщение.", "pass around · pass away · pass out"],
+   ["pick on", "придираться к", "/ˈpɪk ˈɒn/", "Stop picking on him.", "Перестань к нему цепляться.", "pick up"],
+   ["put on", "надевать; включать", "/pʊt ɒn/", "Put your coat on.", "Надень пальто.", "put, put | put aside · put away · put back · put down · put forward · put off · put out · put through · put together · put up · put up with"],
+   ["rely on", "полагаться на", "/rɪˈlaɪ ˈɒn/", "You can rely on me.", "Можешь на меня положиться.", ""],
+   ["run on", "работать на (топливе)", "/ˈrʌn ˈɒn/", "This car runs on gas.", "Эта машина работает на бензине.", "ran, run | run around · run away · run down · run into · run out · run over · run through · run up against"],
+   ["spy on", "шпионить за", "/ˈspaɪ ˈɒn/", "Don't spy on your neighbours.", "Не шпионь за соседями.", ""],
+   ["stay on", "остаться дольше", "/ˈsteɪ ˈɒn/", "She stayed on for another year.", "Она осталась ещё на год.", "stay away from · stay behind · stay out · stay out of · stay over · stay up"],
+   ["stumble on", "наткнуться на", "/ˈstʌmbəl ˈɒn/", "She stumbled on the truth.", "Она случайно узнала правду.", "stumble across · stumble upon"],
+   ["switch on", "включать", "/ˈswɪtʃ ˈɒn/", "Switch the radio on.", "Включи радио.", "switch off"],
+   ["take on", "брать на себя; нанимать", "/ˈteɪk ˈɒn/", "I can't take on more work.", "Я не могу взять ещё работу.", "took, taken | take after · take around · take away · take down · take in · take off · take out · take over · take to · take up"],
+   ["try on", "примерять", "/ˈtraɪ ˈɒn/", "Try this jacket on.", "Примерь эту куртку.", "try out"],
+   ["turn on", "включать", "/ˈtɜːn ˈɒn/", "Turn the TV on.", "Включи телевизор.", "turn back · turn down · turn into · turn off · turn out · turn to · turn up"],
+   ["urge on", "подгонять, воодушевлять", "/ˈɜːdʒ ˈɒn/", "The crowd urged the runners on.", "Толпа подбадривала бегунов.", ""],
+   ["work on", "работать над", "/ˈwɜːk ˈɒn/", "I'm working on a new project.", "Я работаю над новым проектом.", "work at · work out"]
+  ]
+ },
+ {
+  "t": "down · b–l",
+  "x": [
+   ["blow down", "повалить ветром", "/ˈbləʊ ˈdaʊn/", "The storm blew the fence down.", "Буря повалила забор.", "blew, blown | blow away · blow out · blow up"],
+   ["break down", "ломаться", "/ˈbreɪk ˈdaʊn/", "Our car broke down.", "Наша машина сломалась.", "broke, broken | break in · break into · break off · break out · break through · break up"],
+   ["burn down", "сгореть дотла", "/ˈbɜːn ˈdaʊn/", "The old house burned down.", "Старый дом сгорел дотла.", "burn out"],
+   ["calm down", "успокаивать(ся)", "/ˈkɑːm ˈdaʊn/", "Calm down, please.", "Успокойся, пожалуйста.", ""],
+   ["chop down", "срубить", "/ˈtʃɒp ˈdaʊn/", "They chopped the tree down.", "Они срубили дерево.", ""],
+   ["close down", "закрывать(ся) навсегда", "/kləʊz daʊn/", "The factory closed down.", "Фабрика закрылась.", "close in · close off"],
+   [
+    "come down",
+    "спускаться; снижаться",
+    "/ˈkʌm ˈdaʊn/",
+    "Prices have come down.",
+    "Цены снизились.",
+    "came, come | come about · come across · come along · come around · come back · come between · come by · come down to · come down with · come from · come in · come in for · come into · come off · come on · come out · come out of · come over · come through · come to · come under · come up · come up against · come up with"
+   ],
+   [
+    "come down to",
+    "сводиться к",
+    "/ˈkʌm ˈdaʊn ˈtuː/",
+    "It all comes down to money.",
+    "Всё сводится к деньгам.",
+    "came, come | come about · come across · come along · come around · come back · come between · come by · come down · come down with · come from · come in · come in for · come into · come off · come on · come out · come out of · come over · come through · come to · come under · come up · come up against · come up with"
+   ],
+   [
+    "come down with",
+    "заболеть чем-то",
+    "/ˈkʌm ˈdaʊn ˈwɪð/",
+    "I'm coming down with a cold.",
+    "Я заболеваю простудой.",
+    "came, come | come about · come across · come along · come around · come back · come between · come by · come down · come down to · come from · come in · come in for · come into · come off · come on · come out · come out of · come over · come through · come to · come under · come up · come up against · come up with"
+   ],
+   [
+    "get down",
+    "угнетать, расстраивать",
+    "/ˈɡɛt ˈdaʊn/",
+    "This weather gets me down.",
+    "Эта погода меня угнетает.",
+    "got, got/gotten | get across · get along · get around · get around to · get at · get away · get away with · get back · get back to · get down to · get in · get into · get off · get on · get on with · get out · get out of · get over · get through · get through to · get to · get together · get up"
+   ],
+   [
+    "get down to",
+    "приступить к",
+    "/ˈɡɛt ˈdaʊn ˈtuː/",
+    "Let's get down to work.",
+    "Давайте приступим к работе.",
+    "got, got/gotten | get across · get along · get around · get around to · get at · get away · get away with · get back · get back to · get down · get in · get into · get off · get on · get on with · get out · get out of · get over · get through · get through to · get to · get together · get up"
+   ],
+   ["go down", "снижаться; спускаться", "/ˈɡəʊ ˈdaʊn/", "The temperature went down.", "Температура упала.", "went, gone | go ahead · go away · go back · go by · go for · go in · go off · go on · go out · go over · go through · go up"],
+   ["hand down", "передавать по наследству", "/ˈhænd ˈdaʊn/", "The ring was handed down to me.", "Кольцо досталось мне по наследству.", "hand in · hand out · hand over"],
+   ["hold down", "удерживать (работу)", "/ˈhəʊld ˈdaʊn/", "He can't hold down a job.", "Он нигде не может удержаться на работе.", "held, held | hold against · hold back · hold off · hold on · hold onto · hold out · hold up"],
+   ["keep down", "удерживать на низком уровне", "/ˈkiːp ˈdaʊn/", "We try to keep costs down.", "Мы стараемся сдерживать расходы.", "kept, kept | keep at · keep away · keep back · keep from · keep in · keep off · keep on · keep out · keep to · keep up · keep up with"],
+   ["knock down", "сбить с ног; снести", "/ˈnɒk ˈdaʊn/", "They knocked the old wall down.", "Старую стену снесли.", "knock out · knock over"],
+   ["let down", "подводить", "/ˈlɛt ˈdaʊn/", "I won't let you down.", "Я тебя не подведу.", "let, let | let off · let out"]
+  ]
+ },
+ {
+  "t": "down · l–w",
+  "x": [
+   ["lie down", "прилечь", "/ˈlaɪ ˈdaʊn/", "I need to lie down.", "Мне нужно прилечь.", "lay, lain | lie ahead"],
+   ["look down on", "смотреть свысока", "/ˈlʊk ˈdaʊn ˈɒn/", "Don't look down on others.", "Не смотри на других свысока.", "look after · look ahead · look around · look at · look back · look forward to · look into · look on · look out · look over · look through · look up · look up to · look upon"],
+   ["narrow down", "сузить (выбор)", "/ˈnærəʊ ˈdaʊn/", "Narrow the list down.", "Сократи список.", ""],
+   ["note down", "записывать, помечать", "/ˈnəʊt ˈdaʊn/", "Note down the address.", "Запишите адрес.", ""],
+   ["pull down", "сносить; опускать", "/ˈpʊl ˈdaʊn/", "They pulled the old school down.", "Старую школу снесли.", "pull in · pull into · pull out · pull over · pull up"],
+   ["put down", "класть, ставить", "/pʊt daʊn/", "Put your bag down.", "Поставь сумку.", "put, put | put aside · put away · put back · put forward · put off · put on · put out · put through · put together · put up · put up with"],
+   ["run down", "сбить; критиковать", "/ˈrʌn ˈdaʊn/", "Stop running yourself down.", "Перестань себя ругать.", "ran, run | run around · run away · run into · run on · run out · run over · run through · run up against"],
+   ["settle down", "успокоиться; остепениться", "/ˈsɛtəl ˈdaʊn/", "He wants to settle down.", "Он хочет остепениться.", "settle in"],
+   ["shut down", "закрывать; выключать", "/ˈʃʌt ˈdaʊn/", "Shut the computer down.", "Выключи компьютер.", "shut, shut | shut up"],
+   ["slow down", "замедлять(ся)", "/ˈsləʊ ˈdaʊn/", "Slow down, please.", "Помедленнее, пожалуйста.", ""],
+   ["step down", "уйти с поста", "/ˈstɛp ˈdaʊn/", "The director stepped down.", "Директор ушёл с поста.", ""],
+   ["take down", "снимать; записывать", "/ˈteɪk ˈdaʊn/", "Take the picture down.", "Сними картину.", "took, taken | take after · take around · take away · take in · take off · take on · take out · take over · take to · take up"],
+   ["tear down", "сносить", "/teər daʊn/", "They tore down the old building.", "Старое здание снесли.", "tore, torn | tear apart · tear up"],
+   ["track down", "разыскать", "/ˈtræk ˈdaʊn/", "I tracked down an old friend.", "Я разыскал старого друга.", ""],
+   ["turn down", "убавить; отклонить", "/ˈtɜːn ˈdaʊn/", "Turn the music down.", "Сделай музыку тише.", "turn back · turn into · turn off · turn on · turn out · turn to · turn up"],
+   ["write down", "записывать", "/ˈraɪt ˈdaʊn/", "Write the number down.", "Запиши номер.", "wrote, written | write off · write up"]
+  ]
+ },
+ {
+  "t": "in",
+  "x": [
+   ["believe in", "верить в", "/bɪˈliːv ˈɪn/", "I believe in you.", "Я верю в тебя.", ""],
+   ["book in", "регистрировать, записывать", "/ˈbʊk ˈɪn/", "I booked her in for Monday.", "Я записал её на понедельник.", "book into"],
+   ["break in", "вламываться; вмешиваться в разговор", "/ˈbreɪk ˈɪn/", "Sorry to break in.", "Простите, что перебиваю.", "broke, broken | break down · break into · break off · break out · break through · break up"],
+   ["butt in", "встревать в разговор", "/ˈbʌt ˈɪn/", "Stop butting in!", "Хватит встревать!", ""],
+   ["check in", "регистрироваться", "/ˈtʃɛk ˈɪn/", "We checked in at noon.", "Мы зарегистрировались в полдень.", "check into · check out · check up on"],
+   ["chip in", "скинуться (деньгами)", "/ˈtʃɪp ˈɪn/", "We all chipped in for the gift.", "Мы все скинулись на подарок.", ""],
+   ["close in", "приближаться, окружать", "/kləʊz ɪn/", "Darkness was closing in.", "Сгущалась темнота.", "close down · close off"],
+   [
+    "come in",
+    "входить",
+    "/ˈkʌm ˈɪn/",
+    "Come in, please.",
+    "Входите, пожалуйста.",
+    "came, come | come about · come across · come along · come around · come back · come between · come by · come down · come down to · come down with · come from · come in for · come into · come off · come on · come out · come out of · come over · come through · come to · come under · come up · come up against · come up with"
+   ],
+   [
+    "come in for",
+    "подвергаться (критике)",
+    "/ˈkʌm ˈɪn ˈfɔː/",
+    "The plan came in for criticism.",
+    "План подвергся критике.",
+    "came, come | come about · come across · come along · come around · come back · come between · come by · come down · come down to · come down with · come from · come in · come into · come off · come on · come out · come out of · come over · come through · come to · come under · come up · come up against · come up with"
+   ],
+   ["get in", "садиться (в машину); прибывать", "/ˈɡɛt ˈɪn/", "Get in the car.", "Садись в машину.", "got, got/gotten | get across · get along · get around · get around to · get at · get away · get away with · get back · get back to · get down · get down to · get into · get off · get on · get on with · get out · get out of · get over · get through · get through to · get to · get together · get up"],
+   ["give in", "уступить, сдаться", "/ˈɡɪv ˈɪn/", "At last he gave in.", "В конце концов он уступил.", "gave, given | give away · give back · give out · give up"],
+   ["go in", "входить", "/ˈɡəʊ ˈɪn/", "It's cold, let's go in.", "Холодно, пойдём внутрь.", "went, gone | go ahead · go away · go back · go by · go down · go for · go off · go on · go out · go over · go through · go up"],
+   ["hand in", "сдавать (работу)", "/ˈhænd ˈɪn/", "Hand your essays in.", "Сдайте сочинения.", "hand down · hand out · hand over"],
+   ["join in", "присоединиться (к занятию)", "/ˈdʒɔɪn ˈɪn/", "Come and join in the game.", "Присоединяйся к игре.", ""],
+   ["keep in", "не выпускать, держать внутри", "/ˈkiːp ˈɪn/", "The rain kept us in.", "Из-за дождя мы сидели дома.", "kept, kept | keep at · keep away · keep back · keep down · keep from · keep off · keep on · keep out · keep to · keep up · keep up with"],
+   ["kick in", "начать действовать", "/ˈkɪk ˈɪn/", "The medicine will kick in soon.", "Лекарство скоро подействует.", "kick off · kick out"],
+   ["listen in", "подслушивать", "/ˈlɪsən ˈɪn/", "Someone was listening in.", "Кто-то подслушивал.", ""],
+   ["lock in", "запереть внутри", "/ˈlɒk ˈɪn/", "I was locked in the office.", "Меня заперли в офисе.", "lock out"],
+   ["log in", "войти в систему", "/ˈlɒɡ ˈɪn/", "Log in with your password.", "Войдите с паролем.", "log off · log on · log out"],
+   ["major in", "специализироваться (в вузе)", "/ˈmeɪdʒə ˈɪn/", "She majored in biology.", "Её специальностью была биология.", ""],
+   ["move in", "въезжать (в жильё)", "/ˈmuːv ˈɪn/", "We moved in last week.", "Мы въехали на прошлой неделе.", "move on · move out"],
+   ["plug in", "включать в розетку", "/ˈplʌɡ ˈɪn/", "Plug the charger in.", "Воткни зарядку в розетку.", ""],
+   ["pull in", "подъехать, прибыть", "/ˈpʊl ˈɪn/", "The train pulled in on time.", "Поезд прибыл вовремя.", "pull down · pull into · pull out · pull over · pull up"],
+   ["result in", "приводить к (результату)", "/rɪˈzʌlt ˈɪn/", "The delay resulted in extra costs.", "Задержка привела к лишним расходам.", ""],
+   ["settle in", "обжиться", "/ˈsɛtəl ˈɪn/", "Are you settling in well?", "Ты уже освоился?", "settle down"],
+   ["squeeze in", "втиснуть (в график)", "/ˈskwiːz ˈɪn/", "I can squeeze you in at two.", "Могу втиснуть вас на два часа.", "squeeze into"],
+   ["stand in", "замещать", "/ˈstænd ˈɪn/", "Can you stand in for me?", "Можешь меня заменить?", "stood, stood | stand back · stand by · stand for · stand out · stand up · stand up for · stand up to"],
+   ["take in", "усваивать; обманывать", "/ˈteɪk ˈɪn/", "It was too much to take in.", "Всё это трудно было усвоить.", "took, taken | take after · take around · take away · take down · take off · take on · take out · take over · take to · take up"],
+   ["type in", "вводить (с клавиатуры)", "/ˈtaɪp ˈɪn/", "Type in your name.", "Введите своё имя.", ""]
+  ]
+ },
+ {
+  "t": "to",
+  "x": [
+   ["add to", "увеличивать, усиливать", "/ˈæd ˈtuː/", "The rain added to our problems.", "Дождь добавил нам проблем.", "add up"],
+   ["assign to", "назначать (на задачу)", "/əˈsaɪn ˈtuː/", "They assigned me to a new team.", "Меня назначили в новую команду.", ""],
+   ["attribute to", "объяснять чем-либо", "/əˈtrɪbjuːt tuː/", "He attributes his success to luck.", "Он объясняет свой успех удачей.", ""],
+   ["belong to", "принадлежать", "/bɪˈlɒŋ ˈtuː/", "This bag belongs to me.", "Эта сумка принадлежит мне.", ""],
+   ["cater to", "удовлетворять (запросы)", "/ˈkeɪtə ˈtuː/", "The shop caters to young people.", "Магазин ориентирован на молодёжь.", ""],
+   ["cling to", "цепляться за", "/ˈklɪŋ ˈtuː/", "The child clung to his mother.", "Ребёнок прижался к маме.", "clung, clung"],
+   [
+    "come to",
+    "составлять (сумму)",
+    "/ˈkʌm ˈtuː/",
+    "The bill comes to ten euros.",
+    "Счёт составляет десять евро.",
+    "came, come | come about · come across · come along · come around · come back · come between · come by · come down · come down to · come down with · come from · come in · come in for · come into · come off · come on · come out · come out of · come over · come through · come under · come up · come up against · come up with"
+   ],
+   [
+    "get to",
+    "раздражать, задевать",
+    "/ˈɡɛt ˈtuː/",
+    "Don't let it get to you.",
+    "Не принимай это близко к сердцу.",
+    "got, got/gotten | get across · get along · get around · get around to · get at · get away · get away with · get back · get back to · get down · get down to · get in · get into · get off · get on · get on with · get out · get out of · get over · get through · get through to · get together · get up"
+   ],
+   ["keep to", "придерживаться", "/ˈkiːp ˈtuː/", "Let's keep to the plan.", "Давайте придерживаться плана.", "kept, kept | keep at · keep away · keep back · keep down · keep from · keep in · keep off · keep on · keep out · keep up · keep up with"],
+   ["lead to", "приводить к", "/liːd tuː/", "Stress can lead to illness.", "Стресс может привести к болезни.", "led, led | lead up to"],
+   ["reconcile to", "смириться с", "/ˈrɛkənˌsaɪl ˈtuː/", "She reconciled herself to the loss.", "Она смирилась с потерей.", ""],
+   ["reduce to", "доводить до", "/rɪˈdjuːs ˈtuː/", "The film reduced me to tears.", "Фильм довёл меня до слёз.", ""],
+   ["refer to", "ссылаться на; упоминать", "/rɪˈfɜː ˈtuː/", "He referred to the report.", "Он сослался на отчёт.", ""],
+   ["relate to", "понимать; относиться к", "/rɪˈleɪt ˈtuː/", "I can relate to your problem.", "Мне понятна твоя проблема.", ""],
+   ["resign to", "покориться (судьбе)", "/rɪˈzaɪn tuː/", "He resigned himself to waiting.", "Он смирился с тем, что придётся ждать.", ""],
+   ["resort to", "прибегать к", "/rɪˈzɔːt tuː/", "Don't resort to lies.", "Не прибегай ко лжи.", ""],
+   ["revert to", "вернуться (к прежнему)", "/rɪˈvɜːt ˈtuː/", "He reverted to his old habits.", "Он вернулся к старым привычкам.", ""],
+   ["see to", "позаботиться о", "/ˈsiː ˈtuː/", "I'll see to the tickets.", "Я займусь билетами.", "saw, seen | see off · see through"],
+   ["stick to", "придерживаться", "/ˈstɪk ˈtuː/", "Stick to the rules.", "Соблюдай правила.", "stuck, stuck | stick by · stick out · stick together · stick up for · stick with"],
+   ["subject to", "подвергать", "/səˈbʤɛkt tuː/", "They were subjected to strict checks.", "Их подвергли строгой проверке.", ""],
+   ["take to", "полюбить, привязаться", "/ˈteɪk ˈtuː/", "The dog took to me at once.", "Собака сразу ко мне привязалась.", "took, taken | take after · take around · take away · take down · take in · take off · take on · take out · take over · take up"],
+   ["turn to", "обратиться (за помощью)", "/ˈtɜːn ˈtuː/", "I have no one to turn to.", "Мне не к кому обратиться.", "turn back · turn down · turn into · turn off · turn on · turn out · turn up"]
+  ]
+ },
+ {
+  "t": "back",
+  "x": [
+   ["bounce back", "быстро восстановиться", "/ˈbaʊns ˈbæk/", "She bounced back after the failure.", "Она быстро оправилась после неудачи.", ""],
+   ["bring back", "приносить обратно", "/ˈbrɪŋ ˈbæk/", "Bring the book back.", "Принеси книгу обратно.", "brought, brought | bring out · bring up"],
+   ["call back", "перезвонить", "/ˈkɔːl ˈbæk/", "I'll call you back.", "Я тебе перезвоню.", "call for · call off · call on · call up"],
+   [
+    "come back",
+    "возвращаться",
+    "/ˈkʌm ˈbæk/",
+    "Come back soon.",
+    "Возвращайся скорее.",
+    "came, come | come about · come across · come along · come around · come between · come by · come down · come down to · come down with · come from · come in · come in for · come into · come off · come on · come out · come out of · come over · come through · come to · come under · come up · come up against · come up with"
+   ],
+   [
+    "get back",
+    "возвращаться; получить назад",
+    "/ˈɡɛt ˈbæk/",
+    "When did you get back?",
+    "Когда ты вернулся?",
+    "got, got/gotten | get across · get along · get around · get around to · get at · get away · get away with · get back to · get down · get down to · get in · get into · get off · get on · get on with · get out · get out of · get over · get through · get through to · get to · get together · get up"
+   ],
+   [
+    "get back to",
+    "ответить позже",
+    "/ˈɡɛt ˈbæk ˈtuː/",
+    "I'll get back to you tomorrow.",
+    "Я отвечу вам завтра.",
+    "got, got/gotten | get across · get along · get around · get around to · get at · get away · get away with · get back · get down · get down to · get in · get into · get off · get on · get on with · get out · get out of · get over · get through · get through to · get to · get together · get up"
+   ],
+   ["give back", "возвращать", "/ˈɡɪv ˈbæk/", "Give me my pen back.", "Верни мне ручку.", "gave, given | give away · give in · give out · give up"],
+   ["go back", "возвращаться", "/ˈɡəʊ ˈbæk/", "I want to go back home.", "Я хочу вернуться домой.", "went, gone | go ahead · go away · go by · go down · go for · go in · go off · go on · go out · go over · go through · go up"],
+   ["hold back", "сдерживать", "/ˈhəʊld ˈbæk/", "She held back her tears.", "Она сдержала слёзы.", "held, held | hold against · hold down · hold off · hold on · hold onto · hold out · hold up"],
+   ["keep back", "держать на расстоянии; утаивать", "/ˈkiːp ˈbæk/", "Keep back from the edge.", "Не подходи к краю.", "kept, kept | keep at · keep away · keep down · keep from · keep in · keep off · keep on · keep out · keep to · keep up · keep up with"],
+   ["look back", "оглядываться (назад)", "/ˈlʊk ˈbæk/", "I look back on school with joy.", "Я с радостью вспоминаю школу.", "look after · look ahead · look around · look at · look down on · look forward to · look into · look on · look out · look over · look through · look up · look up to · look upon"],
+   ["pay back", "возвращать долг", "/ˈpeɪ ˈbæk/", "I'll pay you back on Friday.", "Я верну тебе долг в пятницу.", "paid, paid | pay off"],
+   ["put back", "класть на место", "/pʊt bæk/", "Put the milk back.", "Поставь молоко на место.", "put, put | put aside · put away · put down · put forward · put off · put on · put out · put through · put together · put up · put up with"],
+   ["send back", "отсылать обратно", "/ˈsɛnd ˈbæk/", "I sent the shoes back.", "Я отправил туфли обратно.", "sent, sent | send for · send off · send out"],
+   ["set back", "задерживать, отбрасывать назад", "/ˈsɛt ˈbæk/", "Rain set the work back.", "Дождь задержал работу.", "set, set | set aside · set off · set out · set up"],
+   ["stand back", "отойти назад", "/ˈstænd ˈbæk/", "Stand back from the door.", "Отойдите от двери.", "stood, stood | stand by · stand for · stand in · stand out · stand up · stand up for · stand up to"],
+   ["think back", "вспоминать", "/ˈθɪŋk ˈbæk/", "I often think back to that day.", "Я часто вспоминаю тот день.", "thought, thought | think ahead · think over · think through"],
+   ["turn back", "повернуть назад", "/ˈtɜːn ˈbæk/", "The snow made us turn back.", "Из-за снега мы повернули назад.", "turn down · turn into · turn off · turn on · turn out · turn to · turn up"]
+  ]
+ },
+ {
+  "t": "into",
+  "x": [
+   ["book into", "забронировать место (в отеле)", "/ˈbʊk ˈɪntʊ/", "We booked them into a hotel.", "Мы забронировали им отель.", "book in"],
+   ["break into", "проникнуть, вломиться", "/ˈbreɪk ˈɪntʊ/", "Someone broke into our office.", "Кто-то вломился в наш офис.", "broke, broken | break down · break in · break off · break out · break through · break up"],
+   ["bump into", "случайно встретить", "/ˈbʌmp ˈɪntʊ/", "I bumped into Tom in town.", "Я случайно встретил Тома в городе.", ""],
+   ["burst into", "разразиться; ворваться", "/ˈbɜːst ˈɪntʊ/", "She burst into tears.", "Она расплакалась.", "burst, burst | burst out"],
+   ["check into", "заселяться в", "/ˈtʃɛk ˈɪntʊ/", "They checked into a hotel.", "Они заселились в отель.", "check in · check out · check up on"],
+   [
+    "come into",
+    "получить в наследство",
+    "/ˈkʌm ˈɪntʊ/",
+    "She came into some money.",
+    "Ей достались деньги в наследство.",
+    "came, come | come about · come across · come along · come around · come back · come between · come by · come down · come down to · come down with · come from · come in · come in for · come off · come on · come out · come out of · come over · come through · come to · come under · come up · come up against · come up with"
+   ],
+   [
+    "get into",
+    "увлечься; попасть в",
+    "/ˈɡɛt ˈɪntʊ/",
+    "I got into jazz at school.",
+    "Я увлёкся джазом в школе.",
+    "got, got/gotten | get across · get along · get around · get around to · get at · get away · get away with · get back · get back to · get down · get down to · get in · get off · get on · get on with · get out · get out of · get over · get through · get through to · get to · get together · get up"
+   ],
+   ["look into", "изучать, расследовать", "/ˈlʊk ˈɪntʊ/", "We will look into the problem.", "Мы изучим эту проблему.", "look after · look ahead · look around · look at · look back · look down on · look forward to · look on · look out · look over · look through · look up · look up to · look upon"],
+   ["make into", "превращать в", "/ˈmeɪk ˈɪntʊ/", "They made the barn into a house.", "Они переделали амбар в дом.", "made, made | make for · make of · make out · make up · make up for"],
+   ["plunge into", "окунуться в; погрузить", "/ˈplʌndʒ ˈɪntʊ/", "She plunged into her work.", "Она с головой ушла в работу.", ""],
+   ["pull into", "заехать в", "/ˈpʊl ˈɪntʊ/", "We pulled into a gas station.", "Мы заехали на заправку.", "pull down · pull in · pull out · pull over · pull up"],
+   ["run into", "случайно встретить; столкнуться", "/ˈrʌn ˈɪntʊ/", "I ran into an old friend.", "Я случайно встретил старого друга.", "ran, run | run around · run away · run down · run on · run out · run over · run through · run up against"],
+   ["rush into", "торопиться с (решением)", "/ˈrʌʃ ˈɪntʊ/", "Don't rush into marriage.", "Не торопись с женитьбой.", ""],
+   ["squeeze into", "втиснуться в", "/ˈskwiːz ˈɪntʊ/", "We squeezed into the small car.", "Мы втиснулись в маленькую машину.", "squeeze in"],
+   ["talk into", "уговорить", "/ˈtɔːk ˈɪntʊ/", "She talked me into going.", "Она уговорила меня пойти.", "talk over · talk through"],
+   ["throw into", "с головой уйти в (throw yourself into)", "/ˈθrəʊ ˈɪntʊ/", "He threw himself into work.", "Он с головой ушёл в работу.", "threw, thrown | throw away · throw out · throw up"],
+   ["turn into", "превращать(ся) в", "/ˈtɜːn ˈɪntʊ/", "Water turns into ice.", "Вода превращается в лёд.", "turn back · turn down · turn off · turn on · turn out · turn to · turn up"]
+  ]
+ },
+ {
+  "t": "away",
+  "x": [
+   ["blow away", "сдувать; поражать", "/ˈbləʊ əˈweɪ/", "The wind blew my hat away.", "Ветер сдул мою шляпу.", "blew, blown | blow down · blow out · blow up"],
+   ["carry away", "увлечь (слишком сильно)", "/ˈkæri əˈweɪ/", "I got carried away and spent too much.", "Я увлёкся и потратил слишком много.", "carry on · carry out"],
+   ["clear away", "убирать (со стола)", "/ˈkliə əˈweɪ/", "Clear the plates away.", "Убери тарелки.", "clear up"],
+   [
+    "get away",
+    "уйти, вырваться",
+    "/ˈɡɛt əˈweɪ/",
+    "We got away for the weekend.",
+    "Мы вырвались куда-то на выходные.",
+    "got, got/gotten | get across · get along · get around · get around to · get at · get away with · get back · get back to · get down · get down to · get in · get into · get off · get on · get on with · get out · get out of · get over · get through · get through to · get to · get together · get up"
+   ],
+   [
+    "get away with",
+    "остаться безнаказанным",
+    "/ˈɡɛt əˈweɪ ˈwɪð/",
+    "He got away with lying.",
+    "Ложь сошла ему с рук.",
+    "got, got/gotten | get across · get along · get around · get around to · get at · get away · get back · get back to · get down · get down to · get in · get into · get off · get on · get on with · get out · get out of · get over · get through · get through to · get to · get together · get up"
+   ],
+   ["give away", "отдавать даром; выдавать (секрет)", "/ˈɡɪv əˈweɪ/", "She gave her old toys away.", "Она раздала старые игрушки.", "gave, given | give back · give in · give out · give up"],
+   ["go away", "уходить, уезжать", "/ˈɡəʊ əˈweɪ/", "Are you going away this summer?", "Вы уезжаете этим летом?", "went, gone | go ahead · go back · go by · go down · go for · go in · go off · go on · go out · go over · go through · go up"],
+   ["keep away", "держать(ся) подальше", "/ˈkiːp əˈweɪ/", "Keep the children away from the fire.", "Не подпускай детей к огню.", "kept, kept | keep at · keep back · keep down · keep from · keep in · keep off · keep on · keep out · keep to · keep up · keep up with"],
+   ["pass away", "скончаться", "/ˈpɑːs əˈweɪ/", "Her grandfather passed away.", "Её дедушка скончался.", "pass around · pass on · pass out"],
+   ["put away", "убирать на место", "/pʊt əˈweɪ/", "Put your toys away.", "Убери игрушки.", "put, put | put aside · put back · put down · put forward · put off · put on · put out · put through · put together · put up · put up with"],
+   ["run away", "убегать", "/ˈrʌn əˈweɪ/", "The dog ran away.", "Собака убежала.", "ran, run | run around · run down · run into · run on · run out · run over · run through · run up against"],
+   ["scare away", "отпугивать", "/ˈskeə əˈweɪ/", "The noise scared the birds away.", "Шум распугал птиц.", "scare off"],
+   ["slip away", "незаметно уйти", "/ˈslɪp əˈweɪ/", "We slipped away early.", "Мы незаметно ушли пораньше.", "slip out · slip up"],
+   ["stay away from", "держаться подальше от", "/ˈsteɪ əˈweɪ ˈfrɒm/", "Stay away from the fire.", "Держись подальше от огня.", "stay behind · stay on · stay out · stay out of · stay over · stay up"],
+   ["take away", "убирать, забирать", "/ˈteɪk əˈweɪ/", "Take the plates away.", "Унеси тарелки.", "took, taken | take after · take around · take down · take in · take off · take on · take out · take over · take to · take up"],
+   ["throw away", "выбрасывать", "/ˈθrəʊ əˈweɪ/", "Don't throw the box away.", "Не выбрасывай коробку.", "threw, thrown | throw into · throw out · throw up"]
+  ]
+ },
+ {
+  "t": "through",
+  "x": [
+   ["break through", "прорваться сквозь", "/ˈbreɪk ˈθruː/", "The sun broke through the clouds.", "Солнце пробилось сквозь облака.", "broke, broken | break down · break in · break into · break off · break out · break up"],
+   [
+    "come through",
+    "пережить, справиться",
+    "/ˈkʌm ˈθruː/",
+    "She came through a hard year.",
+    "Она пережила трудный год.",
+    "came, come | come about · come across · come along · come around · come back · come between · come by · come down · come down to · come down with · come from · come in · come in for · come into · come off · come on · come out · come out of · come over · come to · come under · come up · come up against · come up with"
+   ],
+   [
+    "get through",
+    "справиться, пережить",
+    "/ˈɡɛt ˈθruː/",
+    "We got through a difficult week.",
+    "Мы пережили трудную неделю.",
+    "got, got/gotten | get across · get along · get around · get around to · get at · get away · get away with · get back · get back to · get down · get down to · get in · get into · get off · get on · get on with · get out · get out of · get over · get through to · get to · get together · get up"
+   ],
+   [
+    "get through to",
+    "дозвониться, достучаться",
+    "/ˈɡɛt ˈθruː ˈtuː/",
+    "I couldn't get through to him.",
+    "Я не смог до него дозвониться.",
+    "got, got/gotten | get across · get along · get around · get around to · get at · get away · get away with · get back · get back to · get down · get down to · get in · get into · get off · get on · get on with · get out · get out of · get over · get through · get to · get together · get up"
+   ],
+   ["go through", "пережить; просматривать", "/ˈɡəʊ ˈθruː/", "She is going through a hard time.", "У неё трудный период.", "went, gone | go ahead · go away · go back · go by · go down · go for · go in · go off · go on · go out · go over · go up"],
+   ["live through", "пережить", "/lɪv θruː/", "She lived through hard years.", "Она пережила тяжёлые годы.", "live for · live on · live together · live up to · live with"],
+   ["look through", "просматривать", "/ˈlʊk ˈθruː/", "I looked through the magazine.", "Я пролистал журнал.", "look after · look ahead · look around · look at · look back · look down on · look forward to · look into · look on · look out · look over · look up · look up to · look upon"],
+   ["muddle through", "кое-как справляться", "/ˈmʌdəl ˈθruː/", "We muddled through somehow.", "Мы кое-как справились.", ""],
+   ["put through", "соединять по телефону", "/pʊt θruː/", "I'll put you through.", "Я вас соединю.", "put, put | put aside · put away · put back · put down · put forward · put off · put on · put out · put together · put up · put up with"],
+   ["read through", "прочитать от начала до конца", "/riːd θruː/", "Read the text through.", "Прочитайте текст целиком.", "read, read | read out · read over"],
+   ["run through", "быстро повторить", "/ˈrʌn ˈθruː/", "Let's run through the plan.", "Давайте пробежимся по плану.", "ran, run | run around · run away · run down · run into · run on · run out · run over · run up against"],
+   ["see through", "видеть насквозь", "/ˈsiː ˈθruː/", "I can see through his lies.", "Я вижу, что он врёт.", "saw, seen | see off · see to"],
+   ["talk through", "подробно разобрать", "/ˈtɔːk ˈθruː/", "I'll talk you through the steps.", "Я объясню вам всё по шагам.", "talk into · talk over"],
+   ["think through", "продумать всё", "/ˈθɪŋk ˈθruː/", "Think the plan through.", "Продумай план до конца.", "thought, thought | think ahead · think back · think over"]
+  ]
+ },
+ {
+  "t": "over",
+  "x": [
+   [
+    "come over",
+    "зайти в гости",
+    "/ˈkʌm ˈəʊvə/",
+    "Come over tonight.",
+    "Заходи вечером.",
+    "came, come | come about · come across · come along · come around · come back · come between · come by · come down · come down to · come down with · come from · come in · come in for · come into · come off · come on · come out · come out of · come through · come to · come under · come up · come up against · come up with"
+   ],
+   [
+    "get over",
+    "оправиться после",
+    "/ˈɡɛt ˈəʊvə/",
+    "She got over the flu.",
+    "Она оправилась от гриппа.",
+    "got, got/gotten | get across · get along · get around · get around to · get at · get away · get away with · get back · get back to · get down · get down to · get in · get into · get off · get on · get on with · get out · get out of · get through · get through to · get to · get together · get up"
+   ],
+   ["go over", "повторить, просмотреть", "/ˈɡəʊ ˈəʊvə/", "Let's go over the rules.", "Давайте повторим правила.", "went, gone | go ahead · go away · go back · go by · go down · go for · go in · go off · go on · go out · go through · go up"],
+   ["hand over", "передавать (из рук в руки)", "/ˈhænd ˈəʊvə/", "Hand the keys over.", "Отдай ключи.", "hand down · hand in · hand out"],
+   ["knock over", "опрокинуть", "/ˈnɒk ˈəʊvə/", "I knocked my cup over.", "Я опрокинул чашку.", "knock down · knock out"],
+   ["look over", "просмотреть, проверить", "/ˈlʊk ˈəʊvə/", "Can you look my essay over?", "Можешь проверить моё сочинение?", "look after · look ahead · look around · look at · look back · look down on · look forward to · look into · look on · look out · look through · look up · look up to · look upon"],
+   ["pull over", "прижаться к обочине", "/ˈpʊl ˈəʊvə/", "Pull over here, please.", "Остановитесь здесь, пожалуйста.", "pull down · pull in · pull into · pull out · pull up"],
+   ["read over", "перечитать, проверить", "/riːd ˈəʊvə/", "Read your answers over.", "Перечитай свои ответы.", "read, read | read out · read through"],
+   ["run over", "переехать (машиной); пробежаться по", "/ˈrʌn ˈəʊvə/", "He nearly ran over a cat.", "Он чуть не переехал кошку.", "ran, run | run around · run away · run down · run into · run on · run out · run through · run up against"],
+   ["stay over", "остаться ночевать", "/ˈsteɪ ˈəʊvə/", "You can stay over.", "Можешь остаться ночевать.", "stay away from · stay behind · stay on · stay out · stay out of · stay up"],
+   ["stop over", "сделать остановку в пути", "/ˈstɒp ˈəʊvə/", "We stopped over in Dubai.", "Мы сделали остановку в Дубае.", ""],
+   ["take over", "принимать управление", "/ˈteɪk ˈəʊvə/", "Who will take over the company?", "Кто возглавит компанию?", "took, taken | take after · take around · take away · take down · take in · take off · take on · take out · take to · take up"],
+   ["talk over", "обсудить", "/ˈtɔːk ˈəʊvə/", "Let's talk it over.", "Давай это обсудим.", "talk into · talk through"],
+   ["think over", "обдумать", "/ˈθɪŋk ˈəʊvə/", "Think it over.", "Обдумай это.", "thought, thought | think ahead · think back · think through"]
+  ]
+ },
+ {
+  "t": "around",
+  "x": [
+   [
+    "come around",
+    "заходить в гости; передумать",
+    "/ˈkʌm əˈraʊnd/",
+    "Come around for tea.",
+    "Заходи на чай.",
+    "came, come | come about · come across · come along · come back · come between · come by · come down · come down to · come down with · come from · come in · come in for · come into · come off · come on · come out · come out of · come over · come through · come to · come under · come up · come up against · come up with"
+   ],
+   [
+    "get around",
+    "передвигаться; обходить",
+    "/ˈɡɛt əˈraʊnd/",
+    "It's easy to get around by bus.",
+    "На автобусе легко передвигаться.",
+    "got, got/gotten | get across · get along · get around to · get at · get away · get away with · get back · get back to · get down · get down to · get in · get into · get off · get on · get on with · get out · get out of · get over · get through · get through to · get to · get together · get up"
+   ],
+   [
+    "get around to",
+    "добраться до (дела)",
+    "/ˈɡɛt əˈraʊnd ˈtuː/",
+    "I never got around to calling.",
+    "У меня так и не дошли руки позвонить.",
+    "got, got/gotten | get across · get along · get around · get at · get away · get away with · get back · get back to · get down · get down to · get in · get into · get off · get on · get on with · get out · get out of · get over · get through · get through to · get to · get together · get up"
+   ],
+   ["hang around", "болтаться, слоняться", "/ˈhæŋ əˈraʊnd/", "We hung around the park.", "Мы слонялись по парку.", "hung, hung | hang on · hang out · hang up"],
+   ["look around", "осматривать(ся)", "/ˈlʊk əˈraʊnd/", "We looked around the old town.", "Мы осмотрели старый город.", "look after · look ahead · look at · look back · look down on · look forward to · look into · look on · look out · look over · look through · look up · look up to · look upon"],
+   ["mess around", "валять дурака", "/ˈmɛs əˈraʊnd/", "Stop messing around.", "Хватит дурачиться.", "mess around with · mess up"],
+   ["mess around with", "возиться с, баловаться", "/ˈmɛs əˈraʊnd ˈwɪð/", "Don't mess around with my phone.", "Не балуйся с моим телефоном.", "mess around · mess up"],
+   ["pass around", "передавать по кругу", "/ˈpɑːs əˈraʊnd/", "Pass the photos around.", "Пустите фото по кругу.", "pass away · pass on · pass out"],
+   ["run around", "бегать, носиться", "/ˈrʌn əˈraʊnd/", "The kids are running around.", "Дети носятся вокруг.", "ran, run | run away · run down · run into · run on · run out · run over · run through · run up against"],
+   ["show around", "показывать (место)", "/ˈʃəʊ əˈraʊnd/", "I'll show you around.", "Я вам всё покажу.", "showed, shown | show off · show up"],
+   ["spin around", "крутить(ся)", "/ˈspɪn əˈraʊnd/", "He spun me around.", "Он закружил меня.", "spun, spun"],
+   ["take around", "водить, показывать", "/ˈteɪk əˈraʊnd/", "He took us around the museum.", "Он провёл нас по музею.", "took, taken | take after · take away · take down · take in · take off · take on · take out · take over · take to · take up"]
+  ]
+ },
+ {
+  "t": "for",
+  "x": [
+   ["account for", "объяснять, составлять (долю)", "/əˈkaʊnt ˈfɔː/", "Exports account for half of sales.", "На экспорт приходится половина продаж.", ""],
+   ["call for", "требовать; заходить за", "/ˈkɔːl ˈfɔː/", "This news calls for a party.", "Такую новость надо отпраздновать.", "call back · call off · call on · call up"],
+   ["care for", "заботиться о", "/ˈkeə ˈfɔː/", "She cares for her grandmother.", "Она ухаживает за бабушкой.", ""],
+   ["go for", "выбирать; пробовать получить", "/ˈɡəʊ ˈfɔː/", "I'll go for the soup.", "Я возьму суп.", "went, gone | go ahead · go away · go back · go by · go down · go in · go off · go on · go out · go over · go through · go up"],
+   ["head for", "направляться в", "/ˈhɛd ˈfɔː/", "We are heading for the station.", "Мы направляемся на вокзал.", "head off"],
+   ["live for", "жить ради", "/lɪv fɔː/", "He lives for music.", "Он живёт музыкой.", "live on · live through · live together · live up to · live with"],
+   ["make for", "направляться к", "/ˈmeɪk ˈfɔː/", "We made for the exit.", "Мы направились к выходу.", "made, made | make into · make of · make out · make up · make up for"],
+   ["provide for", "обеспечивать (семью)", "/prəˈvaɪd ˈfɔː/", "He works to provide for his family.", "Он работает, чтобы обеспечить семью.", ""],
+   ["send for", "посылать за", "/ˈsɛnd ˈfɔː/", "We had to send for a doctor.", "Пришлось вызвать врача.", "sent, sent | send back · send off · send out"],
+   ["stand for", "означать, расшифровываться", "/ˈstænd ˈfɔː/", "What does UN stand for?", "Как расшифровывается UN?", "stood, stood | stand back · stand by · stand in · stand out · stand up · stand up for · stand up to"]
+  ]
+ },
+ {
+  "t": "at · of · with · from · by · as · after",
+  "x": [
+   ["act as", "выступать в роли", "/ækt æz/", "She can act as a guide.", "Она может выступить гидом.", ""],
+   ["associate with", "связывать (в мыслях) с", "/əˈsəʊʃieɪt wɪð/", "I associate summer with the sea.", "Лето у меня связано с морем.", ""],
+   [
+    "come by",
+    "раздобыть; заглянуть",
+    "/ˈkʌm ˈbaɪ/",
+    "Good jobs are hard to come by.",
+    "Хорошую работу трудно найти.",
+    "came, come | come about · come across · come along · come around · come back · come between · come down · come down to · come down with · come from · come in · come in for · come into · come off · come on · come out · come out of · come over · come through · come to · come under · come up · come up against · come up with"
+   ],
+   [
+    "come from",
+    "быть родом из",
+    "/ˈkʌm ˈfrɒm/",
+    "I come from Spain.",
+    "Я из Испании.",
+    "came, come | come about · come across · come along · come around · come back · come between · come by · come down · come down to · come down with · come in · come in for · come into · come off · come on · come out · come out of · come over · come through · come to · come under · come up · come up against · come up with"
+   ],
+   [
+    "get at",
+    "намекать; добраться до",
+    "/ˈɡɛt ˈæt/",
+    "What are you getting at?",
+    "К чему ты клонишь?",
+    "got, got/gotten | get across · get along · get around · get around to · get away · get away with · get back · get back to · get down · get down to · get in · get into · get off · get on · get on with · get out · get out of · get over · get through · get through to · get to · get together · get up"
+   ],
+   ["go by", "проходить (о времени)", "/ˈɡəʊ ˈbaɪ/", "Time goes by quickly.", "Время летит быстро.", "went, gone | go ahead · go away · go back · go down · go for · go in · go off · go on · go out · go over · go through · go up"],
+   ["grasp at", "хвататься за", "/ˈɡrɑːsp ˈæt/", "He is grasping at any chance.", "Он хватается за любой шанс.", ""],
+   ["hear from", "получать вести от", "/ˈhiə ˈfrɒm/", "I hope to hear from you.", "Надеюсь получить от вас весточку.", "heard, heard | hear of"],
+   ["hear of", "слышать о", "/ˈhiə ˈɒv/", "I've never heard of him.", "Я никогда о нём не слышал.", "heard, heard | hear from"],
+   ["identify with", "отождествлять себя с", "/aɪˈdɛntɪˌfaɪ ˈwɪð/", "I can identify with the hero.", "Я узнаю себя в герое.", ""],
+   ["keep at", "не бросать, упорно делать", "/ˈkiːp ˈæt/", "Keep at it and you'll learn.", "Не бросай, и научишься.", "kept, kept | keep away · keep back · keep down · keep from · keep in · keep off · keep on · keep out · keep to · keep up · keep up with"],
+   ["keep from", "скрывать от; удерживать", "/ˈkiːp ˈfrɒm/", "Don't keep the truth from me.", "Не скрывай от меня правду.", "kept, kept | keep at · keep away · keep back · keep down · keep in · keep off · keep on · keep out · keep to · keep up · keep up with"],
+   ["know of", "знать о (существовании)", "/ˈnəʊ ˈɒv/", "Do you know of a good dentist?", "Вы знаете хорошего стоматолога?", "knew, known"],
+   ["laugh at", "смеяться над", "/ˈlɑːf ˈæt/", "Don't laugh at me.", "Не смейся надо мной.", ""],
+   ["leap at", "ухватиться за (шанс)", "/ˈliːp ˈæt/", "She leapt at the chance.", "Она ухватилась за эту возможность.", "leapt, leapt"],
+   ["live with", "жить с", "/lɪv wɪð/", "I live with my parents.", "Я живу с родителями.", "live for · live on · live through · live together · live up to"],
+   ["look after", "присматривать за", "/ˈlʊk ˈɑːftə/", "Look after your brother.", "Присмотри за братом.", "look ahead · look around · look at · look back · look down on · look forward to · look into · look on · look out · look over · look through · look up · look up to · look upon"],
+   ["look at", "смотреть на", "/ˈlʊk ˈæt/", "Look at this picture.", "Посмотри на эту картинку.", "look after · look ahead · look around · look back · look down on · look forward to · look into · look on · look out · look over · look through · look up · look up to · look upon"],
+   ["make of", "думать о, понимать", "/ˈmeɪk ˈɒv/", "What do you make of this?", "Что ты об этом думаешь?", "made, made | make for · make into · make out · make up · make up for"],
+   ["pose as", "выдавать себя за", "/pəʊz æz/", "He posed as a doctor.", "Он выдавал себя за врача.", ""],
+   ["relieve of", "освобождать от (ноши)", "/rɪˈliːv ˈɒv/", "Let me relieve you of that bag.", "Позвольте взять у вас сумку.", ""],
+   ["remind of", "напоминать о", "/rɪˈmaɪnd ˈɒv/", "You remind me of my aunt.", "Ты напоминаешь мне тётю.", ""],
+   ["saddle with", "взваливать на", "/ˈsædəl ˈwɪð/", "They saddled me with extra work.", "На меня взвалили лишнюю работу.", ""],
+   ["spring from", "проистекать из", "/ˈsprɪŋ ˈfrɒm/", "His fear springs from the past.", "Его страх родом из прошлого.", "sprang, sprung | spring up"],
+   ["stand by", "поддерживать; быть наготове", "/ˈstænd ˈbaɪ/", "I will always stand by you.", "Я всегда буду рядом.", "stood, stood | stand back · stand for · stand in · stand out · stand up · stand up for · stand up to"],
+   ["stem from", "быть вызванным чем-то", "/ˈstɛm ˈfrɒm/", "The problem stems from a mistake.", "Проблема возникла из-за ошибки.", ""],
+   ["stick by", "не бросать (в беде)", "/ˈstɪk ˈbaɪ/", "Friends stick by you.", "Друзья не бросают в беде.", "stuck, stuck | stick out · stick to · stick together · stick up for · stick with"],
+   ["stick with", "держаться (кого-то, чего-то)", "/ˈstɪk ˈwɪð/", "Stick with me.", "Держись меня.", "stuck, stuck | stick by · stick out · stick to · stick together · stick up for"],
+   ["take after", "быть похожим на (родных)", "/ˈteɪk ˈɑːftə/", "I take after my mother.", "Я пошёл в маму.", "took, taken | take around · take away · take down · take in · take off · take on · take out · take over · take to · take up"],
+   ["tire of", "устать от, наскучить", "/ˈtaɪə ˈɒv/", "She never tires of this song.", "Ей никогда не надоедает эта песня.", ""],
+   ["work at", "усердно трудиться над", "/ˈwɜːk ˈæt/", "You have to work at your accent.", "Над акцентом нужно работать.", "work on · work out"]
+  ]
+ },
+ {
+  "t": "together · ahead · forward · along · aside · …",
+  "x": [
+   [
+    "come about",
+    "происходить, случаться",
+    "/ˈkʌm əˈbaʊt/",
+    "How did this come about?",
+    "Как это получилось?",
+    "came, come | come across · come along · come around · come back · come between · come by · come down · come down to · come down with · come from · come in · come in for · come into · come off · come on · come out · come out of · come over · come through · come to · come under · come up · come up against · come up with"
+   ],
+   [
+    "come across",
+    "случайно наткнуться",
+    "/ˈkʌm əˈkrɒs/",
+    "I came across an old photo.",
+    "Я наткнулся на старое фото.",
+    "came, come | come about · come along · come around · come back · come between · come by · come down · come down to · come down with · come from · come in · come in for · come into · come off · come on · come out · come out of · come over · come through · come to · come under · come up · come up against · come up with"
+   ],
+   [
+    "come along",
+    "идти вместе",
+    "/ˈkʌm əˈlɒŋ/",
+    "Do you want to come along?",
+    "Хочешь пойти с нами?",
+    "came, come | come about · come across · come around · come back · come between · come by · come down · come down to · come down with · come from · come in · come in for · come into · come off · come on · come out · come out of · come over · come through · come to · come under · come up · come up against · come up with"
+   ],
+   [
+    "come between",
+    "встать между (людьми)",
+    "/ˈkʌm bɪˈtwiːn/",
+    "Don't let money come between you.",
+    "Не позволяйте деньгам вас поссорить.",
+    "came, come | come about · come across · come along · come around · come back · come by · come down · come down to · come down with · come from · come in · come in for · come into · come off · come on · come out · come out of · come over · come through · come to · come under · come up · come up against · come up with"
+   ],
+   [
+    "come under",
+    "подвергаться (давлению)",
+    "/ˈkʌm ˈʌndə/",
+    "He came under pressure.",
+    "На него стали давить.",
+    "came, come | come about · come across · come along · come around · come back · come between · come by · come down · come down to · come down with · come from · come in · come in for · come into · come off · come on · come out · come out of · come over · come through · come to · come up · come up against · come up with"
+   ],
+   [
+    "get across",
+    "донести (мысль)",
+    "/ˈɡɛt əˈkrɒs/",
+    "I couldn't get my idea across.",
+    "Я не смог донести свою мысль.",
+    "got, got/gotten | get along · get around · get around to · get at · get away · get away with · get back · get back to · get down · get down to · get in · get into · get off · get on · get on with · get out · get out of · get over · get through · get through to · get to · get together · get up"
+   ],
+   ["get along", "ладить", "/ˈɡɛt əˈlɒŋ/", "I get along with my sister.", "Я лажу с сестрой.", "got, got/gotten | get across · get around · get around to · get at · get away · get away with · get back · get back to · get down · get down to · get in · get into · get off · get on · get on with · get out · get out of · get over · get through · get through to · get to · get together · get up"],
+   [
+    "get together",
+    "собираться вместе",
+    "/ˈɡɛt təˈɡɛðə/",
+    "Let's get together on Friday.",
+    "Давай соберёмся в пятницу.",
+    "got, got/gotten | get across · get along · get around · get around to · get at · get away · get away with · get back · get back to · get down · get down to · get in · get into · get off · get on · get on with · get out · get out of · get over · get through · get through to · get to · get up"
+   ],
+   ["go ahead", "начинать, действовать", "/ˈɡəʊ əˈhɛd/", "Go ahead, ask your question.", "Давайте, задавайте вопрос.", "went, gone | go away · go back · go by · go down · go for · go in · go off · go on · go out · go over · go through · go up"],
+   ["hold against", "таить обиду за", "/ˈhəʊld əˈɡɛnst/", "I don't hold it against you.", "Я не держу на тебя зла за это.", "held, held | hold back · hold down · hold off · hold on · hold onto · hold out · hold up"],
+   ["hold onto", "держаться за; сохранить", "/ˈhəʊld ˈɒntʊ/", "Hold onto the rail.", "Держись за поручень.", "held, held | hold against · hold back · hold down · hold off · hold on · hold out · hold up"],
+   ["leave behind", "оставлять, забывать", "/ˈliːv bɪˈhaɪnd/", "I left my umbrella behind.", "Я забыл зонт.", "left, left | leave out"],
+   ["lie ahead", "ждать впереди", "/ˈlaɪ əˈhɛd/", "Hard times lie ahead.", "Впереди трудные времена.", "lay, lain | lie down"],
+   ["live together", "жить вместе", "/lɪv təˈɡɛðə/", "They live together.", "Они живут вместе.", "live for · live on · live through · live up to · live with"],
+   ["look ahead", "смотреть в будущее", "/ˈlʊk əˈhɛd/", "It's time to look ahead.", "Пора смотреть вперёд.", "look after · look around · look at · look back · look down on · look forward to · look into · look on · look out · look over · look through · look up · look up to · look upon"],
+   ["look forward to", "ждать с нетерпением", "/ˈlʊk ˈfɔːwəd ˈtuː/", "I look forward to seeing you.", "С нетерпением жду встречи.", "look after · look ahead · look around · look at · look back · look down on · look into · look on · look out · look over · look through · look up · look up to · look upon"],
+   ["look upon", "расценивать как", "/ˈlʊk əˈpɒn/", "They look upon it as an honour.", "Они считают это честью.", "look after · look ahead · look around · look at · look back · look down on · look forward to · look into · look on · look out · look over · look through · look up · look up to"],
+   ["put aside", "откладывать", "/pʊt əˈsaɪd/", "I put some money aside.", "Я отложил немного денег.", "put, put | put away · put back · put down · put forward · put off · put on · put out · put through · put together · put up · put up with"],
+   ["put forward", "выдвигать (идею)", "/pʊt ˈfɔːwəd/", "She put forward a new plan.", "Она предложила новый план.", "put, put | put aside · put away · put back · put down · put off · put on · put out · put through · put together · put up · put up with"],
+   ["put together", "собирать, составлять", "/pʊt təˈɡɛðə/", "We put together a plan.", "Мы составили план.", "put, put | put aside · put away · put back · put down · put forward · put off · put on · put out · put through · put up · put up with"],
+   ["set aside", "выделять, откладывать", "/ˈsɛt əˈsaɪd/", "Set aside an hour for reading.", "Выдели час на чтение.", "set, set | set back · set off · set out · set up"],
+   ["stay behind", "задержаться, остаться", "/ˈsteɪ bɪˈhaɪnd/", "I stayed behind after class.", "Я остался после урока.", "stay away from · stay on · stay out · stay out of · stay over · stay up"],
+   ["stick together", "держаться вместе", "/ˈstɪk təˈɡɛðə/", "We must stick together.", "Нам надо держаться вместе.", "stuck, stuck | stick by · stick out · stick to · stick up for · stick with"],
+   ["stumble across", "случайно обнаружить", "/ˈstʌmbəl əˈkrɒs/", "I stumbled across a nice café.", "Я случайно набрёл на милое кафе.", "stumble on · stumble upon"],
+   ["stumble upon", "случайно набрести на", "/ˈstʌmbəl əˈpɒn/", "We stumbled upon a secret path.", "Мы набрели на тайную тропинку.", "stumble across · stumble on"],
+   ["tear apart", "разрывать на части", "/teər əˈpɑːt/", "The storm tore the sail apart.", "Буря разорвала парус.", "tore, torn | tear down · tear up"],
+   ["think ahead", "думать наперёд", "/ˈθɪŋk əˈhɛd/", "Think ahead and book early.", "Думай заранее и бронируй пораньше.", "thought, thought | think back · think over · think through"]
+  ]
+ }
+]
